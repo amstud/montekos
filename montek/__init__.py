@@ -23,6 +23,7 @@ def create_app(test_config=None):
         MAX_CONTENT_LENGTH=25*1024*1024, AUTH_REQUIRED=True,
         WORKSHOP_TIMEZONE="America/Toronto",
         CUSTOMER_RETURN_CODE="9030",
+        OWNER_BILLING_ENABLED=os.environ.get("MONTEK_OWNER_BILLING") == "1",
     )
     if test_config:
         app.config.update(test_config)
@@ -44,6 +45,7 @@ def create_app(test_config=None):
         from .people import init_task_schema
         from .intake_policy import init_intake_schema
         from .team_messages import init_team_schema
+        from .owner_billing import init_owner_billing_schema
         init_auth_schema(db.get_db())
         db.initialize()
         init_task_schema(db.get_db())
@@ -52,10 +54,12 @@ def create_app(test_config=None):
         init_daily_schema(db.get_db())
         init_sales_schema(db.get_db())
         init_square_schema(db.get_db())
+        init_owner_billing_schema(db.get_db())
         init_default_accounts(db.get_db())
 
     @app.before_request
     def protect():
+        from .auth import auth_required, request_guard
         session.setdefault("csrf_token",secrets.token_hex(32))
         if request.method=="POST":
             if not secrets.compare_digest(request.form.get("csrf_token",""),session["csrf_token"]):
@@ -65,11 +69,10 @@ def create_app(test_config=None):
             if request.endpoint not in allowed:
                 return redirect(customer_target())
         else:
-            from .auth import request_guard
             result = request_guard()
             if result is not None:
                 return result
-        if not app.config["AUTH_REQUIRED"] and app.config["LAN_PIN"] and request.endpoint not in ("core.login","core.session_state","core.camera_setup","core.camera_certificate","static") and not session.get("lan_access"):
+        if not auth_required() and app.config["LAN_PIN"] and request.endpoint not in ("core.login","core.session_state","core.camera_setup","core.camera_certificate","static") and not session.get("lan_access"):
             return redirect(url_for("core.login"))
 
     @app.context_processor
@@ -151,12 +154,13 @@ def create_app(test_config=None):
     from .database import bp as database
     from .repair_billing import bp as repair_billing
     from .closing_notes import bp as closing_notes
+    from .owner_billing import bp as owner_billing
     from .release_i18n import ENGLISH as RELEASE_ENGLISH
     ENGLISH.update(RELEASE_ENGLISH)
     from .list_i18n import ENGLISH as LIST_ENGLISH
     ENGLISH.update(LIST_ENGLISH)
     from .billing_i18n import ENGLISH as BILLING_ENGLISH
     ENGLISH.update(BILLING_ENGLISH)
-    for blueprint in (core,repairs,people,inventory,operations,intake,calendar,receipts,photos,price_scan,sales,square_terminal,auth,daily,database,repair_billing,closing_notes):
+    for blueprint in (core,repairs,people,inventory,operations,intake,calendar,receipts,photos,price_scan,sales,square_terminal,auth,daily,database,repair_billing,closing_notes,owner_billing):
         app.register_blueprint(blueprint)
     return app

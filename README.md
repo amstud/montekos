@@ -4,6 +4,9 @@ Pour tester depuis GitHub dans le navigateur : [guide GitHub Codespaces et tests
 Une configuration Codespaces et des tests automatiques GitHub Actions sont fournis.
 GitHub Pages ne peut pas exécuter le serveur Python de Montek OS.
 
+Pour facturer les boutiques abonnées à Montek OS : [facturation mensuelle de l’éditeur](docs/FACTURATION_MONTEK.md).
+Ce module administrateur, désactivé par défaut, calcule 1 % des encaissements HT avec un minimum de 69 $CA par mois et permet un suivi manuel des règlements.
+
 Application web pour les dossiers de réparation, fiches clients, signatures, tâches, catalogue, panier et factures. La base et les photos restent sur le PC serveur ; téléphones et tablettes ouvrent la même application dans leur navigateur.
 
 La v0.27 rend la liste Appareils plus lisible avec des textes agrandis et des filtres réunis dans un bouton. Cliquer sur **À établir** ou sur l’estimation ouvre sa saisie directement depuis la ligne. Elle ajoute le paiement de réparation automatique au passage à **Remis**, une petite tuile des commandes sur l’accueil, le rapport quotidien imprimable et plusieurs diagnostics par appareil. Après mise à jour, fermer l’ancien onglet Safari puis rouvrir Montek.

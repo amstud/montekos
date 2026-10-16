@@ -1,0 +1,144 @@
+.owner-billing { max-width: 1480px; margin: 0 auto; }
+.owner-billing .page-heading { align-items: flex-start; }
+.owner-billing .page-heading .subtitle { max-width: 740px; }
+.owner-billing-plan { padding: 20px 24px; margin-bottom: 22px; border: 1px solid var(--primary); border-radius: 16px; background: var(--primary-soft); }
+.owner-billing-plan > div { display: flex; align-items: center; gap: 12px; }
+.owner-billing-plan strong { font-size: 15px; }
+.owner-billing-plan p, .owner-billing-help { font-size: 12px; line-height: 1.65; color: var(--muted); }
+.owner-billing-plan p { margin: 10px 0 0; }
+.owner-billing-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.owner-billing-stats .panel { display: flex; flex-direction: column; gap: 9px; }
+.owner-billing-stats span { color: var(--muted); font-size: 12px; }
+.owner-billing-stats strong { font-size: 30px; letter-spacing: -.8px; }
+.owner-billing-stats small { color: var(--muted); font-size: 11px; }
+.owner-billing-columns { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 22px; align-items: start; }
+.owner-billing .panel h2, .owner-billing-actions h2 { font-size: 17px; margin-bottom: 16px; }
+.owner-billing .fields { margin: 20px 0; }
+.owner-billing .field, .owner-billing form { min-width: 0; }
+.owner-billing .field small { display: block; margin-top: 6px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.owner-billing .field input, .owner-billing .field textarea, .owner-billing .field select { max-width: 100%; }
+.owner-billing .field textarea { resize: vertical; min-height: 76px; }
+.owner-billing .field label .muted { font-weight: 400; }
+.owner-billing-form { display: grid; gap: 16px; }
+.owner-billing-form .fields { margin: 0; }
+.owner-billing-form > .button { justify-self: start; }
+.owner-billing-estimate { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.owner-billing-estimate span { font-size: 12px; color: var(--muted); }
+.owner-billing-estimate strong { font-size: 24px; }
+.owner-billing-create .owner-billing-help { margin: 14px 0; }
+.owner-billing-workflow ol { margin: 22px 0; padding-left: 22px; }
+.owner-billing-workflow li { padding-left: 6px; margin-bottom: 22px; font-size: 13px; line-height: 1.65; }
+.owner-billing-workflow li::marker { color: var(--primary); font-weight: 700; }
+.owner-billing-workflow li strong, .owner-billing-workflow li span { display: block; }
+.owner-billing-workflow li span { color: var(--muted); margin-top: 5px; }
+.owner-billing-empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.owner-billing-empty h3 { color: var(--text); font-size: 16px; }
+.owner-billing-table-wrap { width: 100%; overflow-x: auto; }
+.owner-billing-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+.owner-billing-table th { color: var(--muted); font-weight: 500; font-size: 11px; }
+.owner-billing-table th, .owner-billing-table td { padding: 15px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.owner-billing-table th:first-child, .owner-billing-table td:first-child { padding-left: 0; }
+.owner-billing-table th:last-child, .owner-billing-table td:last-child { padding-right: 0; }
+.owner-billing-table tbody tr:last-child td { border-bottom: 0; }
+.owner-billing-table td small { display: block; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.owner-billing-number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.owner-billing-invoice-link { color: var(--primary); font-weight: 650; }
+.owner-billing-status { display: inline-flex; align-items: center; white-space: nowrap; gap: 6px; padding: 6px 10px; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--line); font-size: 11px; font-weight: 600; }
+.owner-billing-status.is-issued { color: var(--amber,#b87910); background: var(--amber-bg,var(--surface)); }
+.owner-billing-status.is-paid { color: var(--green,#1f8054); background: var(--green-bg,var(--surface)); }
+.owner-billing-status.is-cancelled { color: var(--muted); }
+.owner-billing-merchant { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+.owner-billing-merchant summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; list-style: none; min-height: 44px; }
+.owner-billing-merchant summary::after { content: '+'; font-size: 20px; color: var(--muted); }
+.owner-billing-merchant[open] summary::after { content: '−'; }
+.owner-billing-merchant summary > span:first-child { min-width: 0; flex: 1; }
+.owner-billing-merchant summary strong { font-size: 13px; overflow-wrap: anywhere; }
+.owner-billing-merchant summary small { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; overflow-wrap: anywhere; }
+.owner-billing-merchant .owner-billing-form { margin-top: 18px; }
+.owner-billing-detail { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(285px,1fr); gap: 24px; align-items: start; }
+.owner-billing-detail > div { min-width: 0; }
+.owner-invoice-document { border: 1px solid var(--line); border-radius: 18px; padding: 30px; background: var(--panel); color: var(--text); margin-bottom: 24px; font-size: 12px; overflow-wrap: anywhere; }
+.owner-invoice-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+.owner-invoice-brand { font-size: 11px; font-weight: 750; letter-spacing: 2px; color: var(--primary); margin: 0 0 12px; }
+.owner-invoice-heading h2 { font-size: 23px; margin: 0 0 8px; }
+.owner-invoice-heading p:last-child { margin: 0; color: var(--muted); }
+.owner-invoice-parties { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-bottom: 26px; }
+.owner-invoice-parties h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 12px; }
+.owner-invoice-parties p { margin: 5px 0; line-height: 1.6; }
+.owner-invoice-parties strong { font-size: 13px; }
+.owner-billing-address { white-space: pre-line; }
+.owner-invoice-dates { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 0 0 26px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; }
+.owner-invoice-dates dt { color: var(--muted); font-size: 10px; margin-bottom: 6px; }
+.owner-invoice-dates dd { margin: 0; font-size: 12px; }
+.owner-invoice-lines th { border-top: 1px solid var(--line); }
+.owner-invoice-lines td small { max-width: 390px; }
+.owner-invoice-totals { width: min(100%,310px); margin: 22px 0 24px auto; }
+.owner-invoice-totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.owner-invoice-totals dt { color: var(--muted); }
+.owner-invoice-totals dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.owner-invoice-totals .owner-invoice-total { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 16px; font-size: 17px; font-weight: 700; }
+.owner-invoice-total dt { color: var(--text); }
+.owner-invoice-payment { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 18px; line-height: 1.65; margin: 20px 0; }
+.owner-invoice-payment p { margin: 7px 0 0; }
+.owner-invoice-payment a { color: var(--primary); text-decoration: underline; }
+.owner-invoice-footer { color: var(--muted); font-size: 10px; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 18px; }
+.owner-billing-external { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--primary); font-size: 12px; }
+.owner-billing-external .icon { width: 16px; height: 16px; }
+.owner-billing-actions .owner-billing-help { margin: 0 0 16px; }
+.owner-billing-actions .owner-billing-help:last-child { margin: 16px 0 0; }
+.owner-billing-confirm { border-color: var(--primary); }
+.owner-billing-cancel summary { cursor: pointer; font-size: 13px; font-weight: 650; }
+.owner-billing-cancel[open] summary { margin-bottom: 16px; }
+.owner-billing-reconciliation { font-size: 12px; line-height: 1.7; }
+.owner-billing-reconciliation dt { color: var(--muted); margin-top: 12px; }
+.owner-billing-reconciliation dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-billing-events { list-style: none; padding: 0; margin: 0; }
+.owner-billing-events li { padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.owner-billing-events li:last-child { border: 0; }
+.owner-billing-events li > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; }
+.owner-billing-events small { color: var(--muted); font-size: 11px; }
+.owner-billing-events p { color: var(--muted); line-height: 1.6; margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-invoice-print { --text:#18202c; --muted:#526071; --line:#d9dee5; --panel:#fff; --surface:#f6f7f9; --primary:#bd5b12; --green:#17613e; --green-bg:#eef8f1; --amber:#795500; --amber-bg:#fff8e3; margin:0; padding:24px; background:#eff1f5; color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+.owner-invoice-print * { box-sizing:border-box; }
+.owner-invoice-print .owner-invoice-document { max-width:850px; margin:0 auto; }
+.owner-invoice-print a { color:var(--primary); }
+.owner-print-toolbar { max-width:850px; margin:0 auto 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; font-size:13px; }
+.owner-print-toolbar button { padding:12px 18px; border:1px solid #bd5b12; border-radius:9px; background:#bd5b12; color:#fff; font:inherit; cursor:pointer; }
+.owner-print-toolbar p { width:100%; margin:0; font-size:12px; color:var(--muted); line-height:1.6; }
+@media (max-width:1100px) { .owner-billing-detail { grid-template-columns:1fr; } .owner-billing-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:0 20px; } }
+@media (max-width:800px) { .owner-billing-columns { grid-template-columns:1fr; gap:0; } }
+@media (max-width:600px) {
+ .owner-billing-stats { gap:12px; }
+ .owner-billing-stats strong { font-size:23px; }
+ .owner-billing-stats .panel { padding:16px; }
+ .owner-billing-plan { padding:18px; }
+ .owner-billing-plan > div { align-items:flex-start; }
+ .owner-billing-plan .icon { flex-shrink:0; }
+ .owner-billing-plan strong { font-size:13px; line-height:1.6; }
+ .owner-billing-actions { display:block; }
+ .owner-billing-table th, .owner-billing-table td { padding:12px 9px; }
+ .owner-billing-table td { min-width:80px; }
+ .owner-invoice-document { padding:20px 16px; }
+ .owner-invoice-heading { flex-wrap:wrap; }
+ .owner-invoice-heading h2 { font-size:20px; }
+ .owner-invoice-parties { grid-template-columns:1fr; gap:20px; }
+ .owner-invoice-totals .owner-invoice-total { font-size:15px; }
+ .owner-invoice-print { padding:16px 10px; }
+ .owner-invoice-print .owner-invoice-lines td:first-child { min-width:170px; }
+ .owner-print-toolbar { align-items:flex-start; }
+ .owner-print-toolbar button { width:100%; }
+ .owner-billing-form > .button, .owner-billing-create form > .button { width:100%; }
+}
+@media print {
+ @page { size:A4; margin:15mm; }
+ .owner-print-toolbar, .owner-billing-actions, .owner-billing-events, .owner-billing > .page-heading, .owner-billing > .back-link { display:none!important; }
+ .owner-invoice-print { padding:0; background:#fff; }
+ .owner-invoice-document { --text:#18202c; --muted:#526071; --line:#d9dee5; --panel:#fff; --surface:#f6f7f9; --primary:#8e3f08; margin:0; border:0; border-radius:0; padding:0; box-shadow:none; font-size:10pt; }
+ .owner-invoice-print .owner-invoice-document { max-width:none; }
+ .owner-invoice-heading, .owner-invoice-parties, .owner-invoice-dates, .owner-invoice-totals, .owner-invoice-payment { break-inside:avoid; }
+ .owner-invoice-parties, .owner-invoice-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .owner-invoice-heading { flex-wrap:nowrap; }
+ .owner-billing-table-wrap { overflow:visible; }
+ .owner-invoice-document a { color:inherit; }
+ .owner-invoice-document a::after { content:none; }
+}

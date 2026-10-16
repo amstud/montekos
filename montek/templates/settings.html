@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% from 'macros.html' import csrf,field,icon %}{% block content %}
 <div class="page-heading"><div><h1>{{ _("Réglages") }}</h1></div></div>
 <section class="panel settings-management" aria-labelledby="settings-management-title"><div class="section-heading"><h2 id="settings-management-title">{{ _('Administration') }}</h2></div><div class="settings-management-grid">
+{% if config.OWNER_BILLING_ENABLED and current_user and current_user.role == 'admin' %}<a class="settings-management-card" href="{{ url_for('owner_billing.index') }}">{{ icon('card') }}<span><strong>{{ _('Facturation Montek OS') }}</strong><small>{{ _('Boutiques abonnées et factures mensuelles') }}</small></span>{{ icon('chevron') }}</a>{% endif %}
 {% if can('accounts.manage') %}<a class="settings-management-card" href="{{ url_for('auth.accounts') }}">{{ icon('users') }}<span><strong>{{ _('Équipe') }}</strong><small>{{ _('Comptes, rôles et courriels') }}</small></span>{{ icon('chevron') }}</a>{% endif %}
 {% if can('database.manage') %}<a class="settings-management-card" href="{{ url_for('database.index') }}">{{ icon('download') }}<span><strong>{{ _('Base de données') }}</strong><small>{{ _('État et sauvegarde complète') }}</small></span>{{ icon('chevron') }}</a>{% endif %}
 {% if can('accounts.admin') %}<a class="settings-management-card" href="{{ url_for('square_terminal.settings_page') }}">{{ icon('card') }}<span><strong>{{ _('Square Terminal') }}</strong><small>{{ _('Connexion et encaissement par carte') }}</small></span>{{ icon('chevron') }}</a>{% endif %}

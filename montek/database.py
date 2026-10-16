@@ -22,6 +22,12 @@ PHOTO_NAME = re.compile(r"[a-f0-9]{32}\.jpg\Z")
 
 
 def _require_admin():
+    from .auth import current_user
+    from .owner_billing import has_private_billing_data
+    if current_app.config.get("OWNER_BILLING_ENABLED") or has_private_billing_data():
+        user = current_user()
+        if user is None or user["role"] != "admin":
+            abort(403, "La base contient une facturation d’éditeur réservée à son administrateur.")
     if not can("database.manage"):
         abort(403, "La gestion de la base est réservée à l’administrateur.")
 

@@ -112,7 +112,13 @@ def init_default_accounts(connection):
 
 
 def auth_required():
-    return bool(current_app.config.get("AUTH_REQUIRED", True))
+    if current_app.config.get("AUTH_REQUIRED", True) or current_app.config.get("OWNER_BILLING_ENABLED"):
+        return True
+    # A legacy open workshop must never expose operator data or let visitors
+    # create an administrator to access it. Retain protection after disabling
+    # the operator feature when its records are still in the database.
+    from .owner_billing import has_private_billing_data
+    return has_private_billing_data()
 
 
 def current_user():
@@ -138,6 +144,8 @@ def can(permission):
 
 def endpoint_permission(endpoint, method=None):
     method = method or request.method
+    if endpoint and endpoint.startswith("owner_billing."):
+        return "accounts.admin"
     if endpoint in {"repairs.reception", "intake.index", "intake.complete", "intake.form", "intake.review", "intake.assign"}:
         return "repairs.create"
     if endpoint == "intake.start":

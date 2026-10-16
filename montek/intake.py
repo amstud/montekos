@@ -15,7 +15,7 @@ from .services import one,now,event,personal_info,structured_client,create_repai
 from .signature import validate_signature
 from .photos import save_upload,discard_photo,PHOTO_NAME
 from .photo_display import photo_response
-from .auth import can, require_access, current_user
+from .auth import auth_required, can, require_access, current_user
 from .intake_policy import POLICIES, POLICY_VERSION, validate_consent
 from .intake_i18n import INTAKE_ENGLISH
 from .i18n import ENGLISH
@@ -25,7 +25,7 @@ ENGLISH.update(INTAKE_ENGLISH)
 bp=Blueprint("intake",__name__)
 
 def legacy_pin():
-    return None if current_app.config.get("AUTH_REQUIRED",True) else current_app.config["LAN_PIN"]
+    return None if auth_required() else current_app.config["LAN_PIN"]
 
 def _digest(value):
     return hmac.new(str(current_app.secret_key).encode("utf-8"),value.encode("utf-8"),hashlib.sha256).hexdigest()

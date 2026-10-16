@@ -1,0 +1,11 @@
+{% extends 'auth_base.html' %}{% from 'macros.html' import csrf %}
+{% block content %}
+<p class="eyebrow">MONTEK OS</p><h1>{{ _('Mot de passe oublié') }}</h1>
+<p class="subtitle">{{ _('Recevez un lien personnel pour choisir un nouveau mot de passe.') }}</p>
+{% if not mail_ready %}<div class="notice error" role="status">{{ _('La récupération par courriel n’est pas configurée. Contactez l’administrateur de l’atelier.') }}</div>{% endif %}
+<form method="post" class="auth-form">{{ csrf() }}
+<div class="field"><label for="forgot-email">{{ _('Courriel du compte') }}</label><input id="forgot-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required autofocus></div>
+<button class="button primary full-button" {{ 'disabled' if not mail_ready else '' }}>{{ _('Envoyer le lien') }}</button>
+</form><p class="auth-note">{{ _('Le lien expire dans 30 minutes. Si vous ne recevez rien, contactez l’administrateur de l’atelier.') }}</p>
+<p class="auth-note"><a href="{{ url_for('auth.login') }}">{{ _('Retour à la connexion') }}</a></p>
+{% endblock %}

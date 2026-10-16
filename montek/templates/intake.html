@@ -1,0 +1,18 @@
+{% extends 'customer_base.html' %}{% from 'macros.html' import csrf %}{% from 'intake_fields.html' import personal,device,signature,photo with context %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ _('Bienvenue') }}</h1><p class="subtitle">{{ _('Vos coordonnées, puis votre appareil si vous le souhaitez.') }}</p></div></div>
+{% set data=intake or {} %}
+<form method="post" enctype="multipart/form-data" class="intake-form" data-intake-form>{{ csrf() }}
+<section class="panel"><div class="section-heading"><h2>{{ _('Vos coordonnées') }}</h2><span class="badge sky">{{ _('Client') }}</span></div><div class="spaced">{{ personal(data) }}</div><p class="intake-date">{{ _('Date d’entrée : enregistrée automatiquement avec l’heure.') }}</p></section>
+<section class="panel"><h2>{{ _('Qui complète la fiche de l’appareil ?') }}</h2><fieldset class="intake-choice"><legend class="sr-only">{{ _('Qui complète la fiche de l’appareil ?') }}</legend><label><input type="radio" name="completion" value="staff" {{ 'checked' if data.completion|default('staff')!='customer' else '' }}><span><strong>{{ _('L’atelier') }}</strong><small>{{ _('Je laisse mes coordonnées.') }}</small></span></label><label><input type="radio" name="completion" value="customer" {{ 'checked' if data.completion|default('staff')=='customer' else '' }}><span><strong>{{ _('Moi-même') }}</strong><small>{{ _('Je complète aussi mon appareil.') }}</small></span></label></fieldset></section>
+<section class="panel" data-intake-device><h2>{{ _('Votre appareil') }}</h2><div class="spaced">{{ device(data) }}</div></section>
+<section class="panel intake-photo-panel">{{ photo(draft_photo_url,required=not draft_photo_url,label='Photo de l’appareil · obligatoire') }}</section>
+<section class="panel intake-policies"><h2>{{ _('Politiques du magasin') }}</h2><p class="subtitle">{{ _('Veuillez lire et accepter chaque condition avant de signer.') }}</p>
+<label class="intake-check intake-check-all"><input type="checkbox" data-policy-all><span>{{ _('Tout accepter') }}</span></label>
+<div class="intake-policy-list">{% for policy in policies %}<label class="intake-check"><input type="checkbox" name="policy_{{ loop.index }}" value="1" required data-policy {{ 'checked' if data.get('policy_' ~ loop.index)=='1' else '' }}><span>{{ _(policy) }}</span></label>{% endfor %}</div>
+<label class="intake-check intake-diagnostic-consent"><input type="checkbox" name="diagnostic_consent" value="1" required data-policy {{ 'checked' if data.diagnostic_consent|default('')=='1' else '' }}><span><strong>{{ _('J’accepte le diagnostic de 35 $.') }}</strong><small>{{ _('En signant, j’autorise ce diagnostic payant et j’accepte les politiques du magasin.') }}</small></span></label>
+</section>
+<section class="panel intake-acceptance"><h2>{{ _('Votre signature') }}</h2>{{ signature('acceptance_signature','Signature d’acceptation',true,data.acceptance_signature|default('')) }}<p class="signature-help">{{ _('Ma signature confirme mon accord pour le diagnostic de 35 $ et les politiques ci-dessus.') }}</p></section>
+<div class="form-actions intake-submit"><button class="button primary" type="submit">{{ _('Enregistrer ma fiche') }} →</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,111 @@
+/* Readable repair rows: four compact groups on a desktop, two on a tablet. */
+.device-list-panel{padding:20px 22px;overflow:visible}
+.device-list-head,.device-list-row{display:grid;grid-template-columns:minmax(150px,1.05fr) minmax(170px,1.35fr) minmax(265px,1.6fr) minmax(140px,.85fr);column-gap:20px;align-items:start}
+.device-list-head{padding:0 0 10px;color:var(--muted);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
+.device-list-head>span:last-child{text-align:right}
+.device-list-row{padding:15px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.device-list-row:last-child{border-bottom:0}
+.device-list-row>*{min-width:0;max-width:100%}
+.device-list-client,.device-list-device{border-radius:7px;overflow-wrap:anywhere}
+.device-list-client:focus-visible,.device-list-device:focus-visible,.device-list-finance a:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+.device-list-client{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.device-list-client>strong,.device-list-title strong{font-size:16px;line-height:1.4;font-weight:650}
+.device-list-client>small{font-size:13px;line-height:1.5;color:var(--muted)}
+.device-list-reference{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:12px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+.device-list-reference>span{color:var(--muted);font-weight:500}
+.device-list-title{display:flex;align-items:flex-start;gap:10px}
+.device-list-title>span:last-child{min-width:0}
+.device-list-title strong{display:block}
+.device-list-title small{display:block;margin-top:2px;font-size:12px}
+.device-list-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;background:var(--primary-soft);color:var(--primary)}
+.device-list-icon>.icon{width:20px;height:20px}
+.device-list-problem{margin:7px 0 0;font-size:13px;line-height:1.5;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.device-list-workflow{display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow-wrap:anywhere}
+.device-list-status-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.device-list-status-line .status-control{flex:1 1 175px;min-width:0}
+.device-list-owner-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0}
+.device-list-owner{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
+.device-list-owner .icon{flex:0 0 15px;width:15px;height:15px;color:var(--muted)}
+.device-list-workflow .status-control{display:flex;max-width:100%;width:100%;gap:5px}
+.device-list-workflow .status-control select{width:100%;min-width:0;min-height:38px;white-space:normal;font-size:13px;padding:7px 24px 7px 10px;border-radius:8px}
+.device-list-workflow .status-control button{flex-shrink:0;padding:5px;min-height:38px;min-width:32px}
+.device-list-priority{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px;line-height:1.35;flex-shrink:0;white-space:nowrap}
+.priority-low{color:var(--cyan);background:var(--cyan-bg)}.priority-normal{color:var(--muted)}.priority-high{color:var(--amber);background:var(--amber-bg)}.priority-urgent{color:var(--coral);background:var(--coral-bg)}
+.repair-row-edit{position:relative;min-width:0;max-width:100%}
+.repair-row-edit>summary{cursor:pointer;gap:6px;font-size:13px;line-height:1.4;min-width:0;max-width:100%;border-radius:7px;margin:0}
+.repair-row-edit>summary:before{content:none}.repair-row-edit>summary:after{content:'⌄';font-size:14px;margin-left:3px;flex:0 0 auto}
+.repair-row-edit>summary:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.repair-row-edit>summary>.icon{width:15px;height:15px;flex:0 0 15px;color:var(--muted)}
+.repair-row-edit>summary>span{min-width:0;overflow-wrap:anywhere}
+.assignment-row-edit>summary{min-height:28px;padding:2px 0}.priority-row-edit{flex:0 0 auto}
+.repair-row-edit[open]{z-index:5}.repair-row-edit[open]>summary{margin-bottom:0}
+.repair-row-edit>form{position:absolute;top:calc(100% + 6px);left:0;z-index:6;width:260px;max-width:calc(100vw - 76px);padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 8px 24px #0002;display:grid;gap:10px;text-align:left}
+.repair-row-edit>form>label{margin:0;font-size:13px;color:var(--muted)}
+.repair-row-edit>form>select,.repair-row-edit>form>input{min-height:44px;font-size:16px;width:100%}
+.repair-row-edit>form>.button{min-height:44px;justify-content:center}
+.priority-row-edit>form,.estimate-row-edit>form{left:auto;right:0}
+.device-list-schedule{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.device-list-schedule>.icon{width:15px;height:15px;flex-shrink:0;color:var(--muted)}
+.device-list-schedule.is-overdue,.device-list-schedule.is-overdue>.icon{color:var(--coral)}
+.device-list-overdue{display:block;font-size:12px;font-weight:600}
+.device-list-location{font-size:12px;color:var(--muted)}
+.device-list-finance{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;min-width:0;overflow-wrap:anywhere}
+.device-list-finance>small{font-size:12px;line-height:1.4}
+.device-list-amount,.estimate-row-edit>summary.device-list-amount{color:var(--text);font-size:19px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums}
+.estimate-row-edit>summary{padding:0;min-height:28px;justify-content:flex-end}
+.estimate-row-edit>summary:after{content:none}.estimate-row-edit>summary>.icon{color:var(--primary);width:15px;height:15px;flex-basis:15px}
+.estimate-row-edit>summary:hover,.device-list-finance>a.device-list-amount:hover{color:var(--primary)}
+.estimate-editor-actions{display:flex;justify-content:flex-end;gap:7px}.estimate-editor-actions>.button{min-height:44px;justify-content:center}
+.device-list-payment{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:4px 7px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px;line-height:1.3}
+.device-list-payment>.icon{width:14px;height:14px;flex-shrink:0}
+.device-list-payment.is-paid{background:var(--green-bg);color:var(--green);border-color:transparent}
+.device-list-finance>.device-list-diagnostic{color:var(--muted);font-size:12px}
+.device-list-finance>.device-list-diagnostic.is-paid{color:var(--green)}
+/* Keep only search and one filter button in the toolbar on every screen. */
+.repair-list-toolbar{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;position:relative}
+.repair-list-search{flex:1;min-width:0;margin:0}
+.repair-list-search>.search-field{width:100%;min-height:48px;padding-right:4px;gap:8px}
+.repair-list-search>.search-field>input{font-size:15px;min-width:0;flex:1;padding-right:0}
+.repair-list-search .search-field>.icon-button{flex:0 0 40px;width:40px;height:40px;min-height:40px;border:0;background:transparent;border-radius:9px;color:var(--muted)}
+.repair-list-search .search-field>.icon-button:hover{color:var(--primary);background:var(--primary-soft)}
+.repair-filter-menu{position:static;flex:0 0 auto}
+.repair-filter-menu>summary.button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:0;padding:10px 15px;font-size:14px;line-height:1.4;border-radius:12px;white-space:nowrap}
+.repair-filter-menu>summary:before{content:none}.repair-filter-menu>summary>.icon{width:19px;height:19px}
+.repair-filter-menu>summary .count{margin:0;min-width:22px;display:flex;align-items:center;justify-content:center;height:22px;padding:0 5px;font-size:12px;line-height:1}
+.repair-filter-menu[open]{z-index:8}.repair-filter-menu[open]>summary{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.repair-filter-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(100%,540px);max-height:calc(100vh - 210px);max-height:min(580px,calc(100dvh - 210px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 32px #0002}
+.repair-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.repair-filter-heading>h2{font-size:17px}.repair-filter-heading>.icon-button{min-width:44px;min-height:44px;font-size:24px;flex-shrink:0}
+.repair-list-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.repair-list-filters>.field{margin:0;min-width:0}.repair-list-filters .field>label{font-size:13px;line-height:1.4;margin-bottom:7px}.repair-list-filters .field>select,.repair-list-filters .field>input{width:100%;min-height:46px;min-width:0;font-size:16px;border-radius:10px}
+.repair-list-filters .field>small{display:block;margin-top:5px;font-size:12px;line-height:1.4;color:var(--muted)}
+.repair-filter-check{display:flex;align-items:center;gap:9px;align-self:center;min-height:46px;font-size:13px;line-height:1.4}.repair-filter-check>input{flex:0 0 19px;width:19px;height:19px;min-height:19px;margin:0;accent-color:var(--primary)}
+.repair-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;padding-top:3px}.repair-filter-actions>.button{min-height:44px;justify-content:center;font-size:14px}
+@media(pointer:coarse){.assignment-row-edit>summary,.priority-row-edit>summary,.estimate-row-edit>summary{min-height:44px}.device-list-workflow .status-control select,.device-list-workflow .status-control button,.device-list-payment{min-height:44px}.device-list-finance>.device-list-diagnostic{display:flex;align-items:center;min-height:32px}.device-list-workflow .status-control select{font-size:14px}}
+@media(min-width:1151px) and (max-width:1250px){.device-list-head,.device-list-row{grid-template-columns:minmax(140px,.95fr) minmax(150px,1.1fr) minmax(300px,1.8fr) minmax(120px,.85fr);column-gap:14px}}
+@media(max-width:1150px){
+ .device-list-head{display:none}
+ .device-list-row{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 22px;padding:16px 0}
+ .device-list-workflow{grid-column:1;grid-row:2;max-width:none}
+ .device-list-finance{grid-column:2;grid-row:2;align-self:center}
+ .device-list-workflow .status-control select,.device-list-workflow .status-control button{min-height:44px;font-size:14px}
+ .device-list-priority,.repair-row-edit>summary{min-height:44px}
+ .device-list-client>strong,.device-list-title strong{font-size:16px}
+}
+@media(min-width:761px) and (max-width:1000px){
+ html[data-sidebar="expanded"] .device-list-row{column-gap:16px}
+ html[data-sidebar="expanded"] .device-list-status-line .status-control{flex-basis:100%}
+ html[data-sidebar="expanded"] .device-list-finance{align-self:end}
+}
+@media(max-width:760px){
+ .device-list-panel{padding:18px 16px}.device-list-panel>.section-heading{gap:10px;align-items:flex-start}.device-list-panel>.section-heading>.muted{font-size:12px;text-align:right;max-width:110px}
+ .device-list-row{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0}
+ .device-list-device,.device-list-workflow,.device-list-finance{grid-column:1;grid-row:auto}
+ .device-list-finance{align-items:flex-start;text-align:left;align-self:auto;border-top:1px dashed var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
+ .device-list-finance>small:first-child{grid-column:1;grid-row:1}.device-list-finance>.device-list-amount,.device-list-finance>.estimate-row-edit{grid-column:1;grid-row:2;justify-self:start}.estimate-row-edit>summary{justify-content:flex-start}.device-list-payment{grid-column:2;grid-row:1 / span 2;align-self:center;min-height:44px}.device-list-diagnostic{grid-column:1 / -1;grid-row:3}.estimate-row-edit>form{left:0;right:auto}
+ .device-list-workflow .status-control select{font-size:16px}.device-list-status-line .status-control{flex-basis:185px}
+ .repair-list-toolbar{gap:8px}.repair-list-search>.search-field>input{font-size:16px}.repair-filter-menu>summary.button{padding:10px 12px;gap:6px}.repair-filter-menu>summary>.icon{display:none}.repair-filter-panel{padding:14px;max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px)}
+}
+@media(max-width:400px){.repair-list-search>.search-field{padding-left:10px;gap:5px}.repair-list-search>.search-field>.icon{display:none}.repair-filter-menu>summary.button{padding:10px}.repair-filter-panel .repair-list-filters{grid-template-columns:1fr}.repair-filter-actions{flex-wrap:wrap}.repair-filter-actions>.button{flex:1}}
+@media(prefers-reduced-motion:no-preference){.repair-filter-menu[open]>.repair-filter-panel,.repair-row-edit[open]>form{animation:repair-control-reveal .09s ease-out}.device-list-finance a,.repair-row-edit>summary{transition:color .1s ease,background-color .1s ease}}
+@keyframes repair-control-reveal{from{opacity:.92}to{opacity:1}}
+@media print{.device-list-workflow .status-control button,.repair-row-edit>form,.repair-list-toolbar{display:none}.device-list-row{break-inside:avoid}.device-list-head{display:none}}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon,csrf %}
+
+{% macro device_row(r) -%}
+{% set status_key={'À diagnostiquer':'diagnosis','En réparation':'repair','En attente de pièces':'parts','Réparation terminée':'completed','Prêt':'ready','Remis':'handed-over','Annulé':'cancelled'}.get(r.status,'neutral') %}
+{% set labels={'desktop':'Ordinateur fixe','laptop':'Portable','tablet':'Tablette','phone':'Téléphone','console':'Console','other':'Appareil'} %}
+{% set symbols={'desktop':'device','laptop':'laptop','tablet':'tablet','phone':'phone','console':'console','other':'device'} %}
+{% set detail_url=url_for('repairs.detail',repair_id=r.id) %}
+{% set overdue=r.list_overdue %}
+<article class="device-list-row" role="listitem" data-repair-id="{{ r.id }}" data-repair-status="{{ r.status }}">
+  <a class="device-list-client" href="{{ detail_url }}">
+    <span class="device-list-reference">#{{ '%04d'|format(r.id) }}{% if r.external_ref %}<span>{{ r.external_ref }}</span>{% endif %}</span>
+    <strong>{{ r.client }}</strong>
+    {% if r.contact %}<small>{{ r.contact }}</small>{% endif %}
+  </a>
+  <a class="device-list-device" href="{{ detail_url }}">
+    <span class="device-list-title"><span class="device-list-icon" aria-hidden="true">{{ icon(symbols.get(r.device_type,'device')) }}</span><span><strong>{{ r.brand }} {{ r.model }}</strong><small>{{ _(labels.get(r.device_type,'Appareil')) }}</small></span></span>
+    <p class="device-list-problem">{{ r.problem }}</p>
+  </a>
+  <div class="device-list-workflow">
+    <div class="device-list-status-line">
+    {% set uid=field_id('list-status') %}
+    <form class="status-control" method="post" action="{{ url_for('repairs.change_status',repair_id=r.id) }}" data-status-form data-status="{{ r.status }}">
+      {{ csrf() }}<input type="hidden" name="expected_status" value="{{ r.status }}"><input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}">
+      <label class="sr-only" for="{{ uid }}">{{ _('Statut du dossier') }} #{{ '%04d'|format(r.id) }}</label>
+      <select id="{{ uid }}" name="status" data-quick-status data-status="{{ status_key }}" aria-label="{{ _('Statut du dossier') }} #{{ '%04d'|format(r.id) }}">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s==r.status else '' }}>{{ _(s) }}</option>{% endfor %}</select>
+      <button class="button secondary small" data-status-save>OK</button>
+    </form>
+    {% if can('repairs.work') and r.status not in ['Remis','Annulé'] %}
+    {% set priority_uid=field_id('list-priority') %}
+    <details class="repair-row-edit priority-row-edit"><summary class="device-list-priority priority-{{ r.priority }}" aria-label="{{ _('Modifier la priorité') }} · #{{ '%04d'|format(r.id) }}">{{ _(priority_labels[r.priority]) }}</summary><form method="post" action="{{ url_for('repairs.change_priority',repair_id=r.id) }}">{{ csrf() }}<input type="hidden" name="expected_priority" value="{{ r.priority }}"><input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}"><label for="{{ priority_uid }}">{{ _('Priorité') }}</label><select id="{{ priority_uid }}" name="priority">{% for key,label in priority_labels.items() %}<option value="{{ key }}" {{ 'selected' if key==r.priority else '' }}>{{ _(label) }}</option>{% endfor %}</select><button class="button secondary small">{{ _('Enregistrer') }}</button></form></details>
+    {% else %}<span class="device-list-priority priority-{{ r.priority }}">{{ _(priority_labels[r.priority]) }}</span>{% endif %}
+    </div>
+    <div class="device-list-owner-line">
+    {% if can('tasks.manage') and r.status not in ['Remis','Annulé'] %}
+    {% set owner_uid=field_id('list-owner') %}
+    <details class="repair-row-edit assignment-row-edit"><summary>{{ icon('users') }}<span>{{ r.assigned_name or _('Non attribué') }}</span></summary><form method="post" action="{{ url_for('repairs.assign',repair_id=r.id) }}">{{ csrf() }}<input type="hidden" name="expected_assignee" value="{{ r.assigned_user_id or '' }}"><input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}"><label for="{{ owner_uid }}">{{ _('Attribuer à') }}</label><select id="{{ owner_uid }}" name="assigned_user_id"><option value="">{{ _('Non attribué') }}</option>{% for member in team if member.active or member.id==r.assigned_user_id %}<option value="{{ member.id }}" {{ 'selected' if member.id==r.assigned_user_id else '' }}>{{ member.name }}{{ ' · '+_('Inactif') if not member.active else '' }}</option>{% endfor %}</select><button class="button secondary small">{{ _('Enregistrer') }}</button></form></details>
+    {% else %}<span class="device-list-owner">{{ icon('users') }}{{ r.assigned_name or _('Non attribué') }}</span>{% endif %}
+    <div class="device-list-schedule {{ 'is-overdue' if overdue else '' }}">{{ icon('calendar') }}<span>{% if overdue %}<strong class="device-list-overdue">{{ _('Urgent · en retard') }}</strong>{% endif %}<time datetime="{{ r.due }}">{{ r.due }}</time></span></div>
+    </div>
+    {% if r.location %}<span class="device-list-location">{{ _('Emplacement') }} · {{ r.location }}</span>{% endif %}
+  </div>
+  <div class="device-list-finance">
+    <small>{{ _('Prix final') if r.list_amount_is_final else _('Estimation') }}</small>
+    {% if can('quotes.manage') and not r.list_amount_is_final and r.status not in ['Remis','Annulé'] %}
+    {% set estimate_uid=field_id('list-estimate') %}
+    <details class="repair-row-edit estimate-row-edit" data-estimate-editor><summary class="device-list-amount" aria-label="{{ _('Modifier l’estimation') }} · #{{ '%04d'|format(r.id) }}">{{ r.list_amount|money if r.list_amount is not none else _('À établir') }}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 20l4-1L21 6l-5-5L3 14z"/></svg></summary><form method="post" action="{{ url_for('repair_billing.estimate',repair_id=r.id) }}">{{ csrf() }}<input type="hidden" name="expected_estimate" value="{{ r.estimated_price if r.estimated_price is not none else '' }}"><input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}"><label for="{{ estimate_uid }}">{{ _('Estimation · CAD, taxes comprises') }}</label><input id="{{ estimate_uid }}" name="estimated_price" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="{{ '%0.2f'|format(r.estimated_price/100) if r.estimated_price is not none else '' }}" placeholder="{{ _('À établir') }}"><div class="estimate-editor-actions"><button class="button secondary small" type="button" data-row-edit-close>{{ _('Annuler') }}</button><button class="button primary small">{{ _('Enregistrer') }}</button></div></form></details>
+    {% else %}<a class="device-list-amount" href="{{ detail_url }}#repair-billing">{{ r.list_amount|money if r.list_amount is not none else _('À établir') }}</a>{% endif %}
+    <a class="device-list-payment {{ 'is-paid' if r.list_paid else '' }}" href="{{ detail_url }}#repair-billing" aria-label="{{ _('Estimation et paiements') }} · #{{ '%04d'|format(r.id) }}">{{ icon('check') if r.list_paid else icon('clock') }}{{ _('Payé') if r.list_paid else _('Non payé') }}</a>
+    <a class="device-list-diagnostic {{ 'is-paid' if r.diagnostic_paid or r.list_diagnostic_waived else '' }}" href="{{ detail_url }}#repair-billing">{{ _('Diagnostic') }} · {{ _('Payé') if r.diagnostic_paid else _('Offert') if r.list_diagnostic_waived else _('Non payé') }}</a>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro device_section(rows,heading,heading_id,empty_message='',extra_class='') -%}
+<section class="panel repairs-panel device-list-panel {{ extra_class }}" aria-labelledby="{{ heading_id }}">
+  <div class="section-heading"><h2 id="{{ heading_id }}">{{ _(heading) }} <span class="count">{{ rows|length }}</span></h2>{% if heading_id=='active-repairs-heading' %}<span class="muted">{{ _({'due':'Classés par échéance','priority':'Classés par priorité','assigned':'Classés par attribution'}[sort_filter]) }}</span>{% endif %}</div>
+  {% if rows %}<div class="device-list-head" aria-hidden="true"><span>{{ _('Dossier et client') }}</span><span>{{ _('Appareil et problème') }}</span><span>{{ _('Suivi de réparation') }}</span><span>{{ _('Montant et paiements') }}</span></div>
+  <div class="device-list" role="list">{% for r in rows %}{{ device_row(r) }}{% endfor %}</div>{% elif empty_message %}<div class="empty compact">{{ _(empty_message) }}</div>{% endif %}
+</section>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-heading"><h1>{{ _("Appareils") }}</h1>{% if can('repairs.create') %}<a class="button primary" href="{{ url_for('repairs.reception') }}">{{ icon('plus') }}{{ _("Nouvel appareil") }}</a>{% endif %}</div>
+<div class="repair-list-toolbar">
+<form class="repair-list-search" method="get">{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}{% for key,value in navigation_filters.items() if key!='q' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<div class="search-field">{{ icon('search') }}<input name="q" aria-label="{{ _('Rechercher') }}" placeholder="{{ _('Client, appareil ou dossier…') }}" value="{{ search }}"><button class="icon-button" aria-label="{{ _('Rechercher') }}">{{ icon('arrow') }}</button></div></form>
+<details class="repair-filter-menu" data-repair-filters>
+<summary class="button secondary" aria-controls="repair-filter-panel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6"/></svg><span>{{ _('Filtres') }}</span>{% if applied_filter_count %}<span class="count">{{ applied_filter_count }}</span>{% endif %}</summary>
+<div class="repair-filter-panel" id="repair-filter-panel"><div class="repair-filter-heading"><h2>{{ _('Filtrer les appareils') }}</h2><button type="button" class="icon-button" data-filters-close aria-label="{{ _('Fermer') }}"><span aria-hidden="true">×</span></button></div>
+<form class="repair-list-filters" method="get">{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}<input type="hidden" name="q" value="{{ search }}">{% for key in ['late','attention'] if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args[key] }}">{% endfor %}
+<div class="field"><label for="filter-repair-status">{{ _('Statut') }}</label><select id="filter-repair-status" name="status"><option value="">{{ _('Tous les statuts') }}</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s==status_filter else '' }}>{{ _(s) }}</option>{% endfor %}</select></div>
+<div class="field"><label for="filter-repair-priority">{{ _('Priorité') }}</label><select id="filter-repair-priority" name="priority" aria-describedby="priority-filter-hint"><option value="all">{{ _('Toutes les priorités') }}</option>{% for key,label in [('urgent','Urgente'),('normal','Normale'),('low','Faible'),('high','Haute')] %}<option value="{{ key }}" {{ 'selected' if priority_filter==key else '' }}>{{ _(label) }}</option>{% endfor %}</select><small id="priority-filter-hint">{{ _('Urgente inclut les dossiers en retard.') }}</small></div>
+<div class="field"><label for="filter-repair-assigned">{{ _('Attribué à') }}</label><select id="filter-repair-assigned" name="assigned"><option value="all">{{ _('Toute l’équipe') }}</option><option value="unassigned" {{ 'selected' if assigned_filter=='unassigned' else '' }}>{{ _('Non attribué') }}</option>{% for member in team %}<option value="{{ member.id }}" {{ 'selected' if assigned_filter==member.id|string else '' }}>{{ member.name }}{{ ' · '+_('Inactif') if not member.active else '' }}</option>{% endfor %}</select></div>
+<div class="field"><label for="filter-repair-sort">{{ _('Trier les appareils') }}</label><select id="filter-repair-sort" name="sort">{% for key,label in [('due','Échéance'),('priority','Priorité'),('assigned','Attribution')] %}<option value="{{ key }}" {{ 'selected' if sort_filter==key else '' }}>{{ _(label) }}</option>{% endfor %}</select></div>
+<div class="field"><label for="filter-repair-due">{{ _('Échéance') }}</label><input id="filter-repair-due" name="due" type="date" value="{{ due_filter }}"></div><label class="repair-filter-check"><input type="checkbox" name="active" value="1" {{ 'checked' if request.args.get('active')=='1' else '' }}><span>{{ _('Dossiers en cours uniquement') }}</span></label>
+<div class="repair-filter-actions"><a class="button secondary" href="{{ url_for('repairs.index',q=search,mine=1 if mine else none) }}">{{ _('Réinitialiser') }}</a><button class="button primary">{{ _('Appliquer') }}</button></div>
+</form></div></details></div>
+{% if current_user %}<div class="repair-view-choice"><a class="chip {{ 'selected' if not mine else '' }}" href="{{ url_for('repairs.index',**navigation_filters) }}">{{ _('Tous les appareils') }}</a><a class="chip {{ 'selected' if mine else '' }}" href="{{ url_for('repairs.index',mine=1,**navigation_filters) }}">{{ _('Mes appareils') }}</a></div>{% endif %}
+{% if due_filter %}<div class="due-filter-chip">{{ icon('calendar') }}<span>{{ _('Échéance du') }} {{ due_filter }}</span><a href="{{ url_for('repairs.index') }}">{{ _('Voir tous les appareils') }}</a></div>{% endif %}
+{{ device_section(active_repairs,'En cours','active-repairs-heading','Aucun dossier trouvé.') }}
+{{ device_section(handed_over_repairs,'Appareils remis','handed-over-heading','Aucun appareil remis.','handed-over-panel') }}
+{% if cancelled_repairs %}{{ device_section(cancelled_repairs,'Appareils annulés','cancelled-heading') }}{% endif %}
+{% endblock %}

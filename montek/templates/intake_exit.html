@@ -1,0 +1,4 @@
+{% extends 'customer_base.html' %}{% from 'macros.html' import csrf %}
+{% block content %}
+<section class="panel customer-auth"><h1>{{ _('Retour à l’atelier') }}</h1><p class="subtitle">{{ _('L’atelier saisit son code pour reprendre la main.') }}</p><form method="post" class="spaced">{{ csrf() }}<div class="field"><label for="return_code">{{ _('Code PIN de l’atelier') if pin_required else _('Code de retour') }}</label><input id="return_code" name="return_code" type="password" inputmode="numeric" autocomplete="off" required maxlength="128" autofocus></div><button class="button primary spaced">{{ _('Quitter l’espace client') }} →</button></form></section>
+{% endblock %}

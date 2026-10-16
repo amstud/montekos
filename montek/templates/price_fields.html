@@ -1,0 +1,17 @@
+{% macro tax_breakdown(pricing,include_total=false) -%}
+<dl class="price-tax-breakdown">
+<div><dt>{{ _('Prix hors taxes') }}</dt><dd>{{ pricing.subtotal|money }}</dd></div>
+<div><dt>{{ _('TPS') }} {{ pricing.tps_rate }} %</dt><dd>{{ pricing.tps|money }}</dd></div>
+<div><dt>{{ _('TVQ') }} {{ pricing.tvq_rate }} %</dt><dd>{{ pricing.tvq|money }}</dd></div>
+{% if include_total %}<div class="price-tax-total"><dt>{{ _('Total · taxes comprises') }}</dt><dd>{{ pricing.total|money }}</dd></div>{% endif %}
+</dl>
+{%- endmacro %}
+
+{% macro tax_preview(rates) -%}
+<dl class="price-tax-breakdown price-tax-preview" aria-live="polite" aria-atomic="true" hidden>
+<div><dt>{{ _('Prix hors taxes') }}</dt><dd><output data-price-subtotal>—</output></dd></div>
+<div><dt>{{ _('TPS') }} {{ rates.tps }} %</dt><dd><output data-price-tps>—</output></dd></div>
+<div><dt>{{ _('TVQ') }} {{ rates.tvq }} %</dt><dd><output data-price-tvq>—</output></dd></div>
+<div class="price-tax-total"><dt>{{ _('Total · taxes comprises') }}</dt><dd><output data-price-total>—</output></dd></div>
+</dl>
+{%- endmacro %}

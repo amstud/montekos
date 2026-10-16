@@ -1,0 +1,10 @@
+{% extends 'auth_base.html' %}{% from 'macros.html' import csrf %}
+{% block content %}
+<p class="eyebrow">{{ config_shop.shop }}</p><h1>{{ _('Bienvenue à l’atelier') }}</h1>
+<p class="subtitle">{{ _('Connectez-vous avec votre compte d’équipe.') }}</p>
+<form method="post" class="auth-form">{{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+<div class="field"><label for="auth-identifier">{{ _('Identifiant ou courriel') }}</label><input id="auth-identifier" name="identifier" type="text" value="{{ request.form.get('identifier','') }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required autofocus></div>
+<div class="field"><label for="auth-password">{{ _('Mot de passe') }}</label><input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+<button class="button primary full-button">{{ _('Se connecter') }}</button>
+</form><p class="auth-note"><a href="{{ url_for('auth.forgot') }}">{{ _('Mot de passe oublié ?') }}</a></p>
+{% endblock %}

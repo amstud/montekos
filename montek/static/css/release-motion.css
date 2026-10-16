@@ -1,0 +1,28 @@
+/* Brief paint-only feedback. Layout, fixed overlays and drawing surfaces stay still. */
+.closing-actions>.button{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;line-height:1.4}
+@media(prefers-reduced-motion:no-preference){
+ .page,.customer-page{animation:montek-soft-entry .1s ease-out}
+ .button,.chip,.assignee-option,.icon-button,.header-client,.header-tools-toggle,
+ .side-nav a,.drawer-tool,.tool-card,.task-complete,.back-link,.text-button,
+ .record-row,.repair-row,.repair-list-row,.location-control>summary,
+ input:not([type=hidden]),select,textarea{
+  transition:background-color .1s ease,color .1s ease,border-color .1s ease
+ }
+ .location-control[open]>form,.sales-custom-editor[open]>form,.sales-line-price[open]>form{
+  animation:montek-soft-entry .1s ease-out
+ }
+}
+@keyframes montek-soft-entry{from{opacity:.96}to{opacity:1}}
+/* Signatures are instant and keep every active stroke on a stable canvas. */
+html.signature-screen-open *,html.signature-screen-open *::before,html.signature-screen-open *::after{
+ animation:none!important;transition:none!important
+}
+@media(prefers-reduced-motion:reduce){
+ .page,.customer-page,dialog,.button,.chip,.assignee-option,.icon-button,
+ .header-client,.header-tools-toggle,.side-nav a,.drawer-tool,.tool-card,
+ .task-complete,.back-link,.text-button,.record-row,.repair-row,.repair-list-row,
+ .location-control>summary,input,select,textarea,details[open]>form{
+  animation:none!important;transition:none!important
+ }
+}
+@media print{.page,.customer-page{animation:none!important;transition:none!important}}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import csrf,field,icon,badge,repair_select %}
+{% macro order_card(o) %}
+<div class="record-row order-card">
+  <div class="order-symbol {{ 'order-part' if o.kind=='repair' else '' }}">{{ icon('tools' if o.kind=='repair' else 'box') }}</div>
+  <div class="record-body">
+    <strong>{{ o.name }} <span class="muted">× {{ o.qty }}</span></strong>
+    <span>{{ _('Pièce de réparation') if o.kind=='repair' else _('Réassort') }} · #{{ o.id }}{% if o.supplier %} · {{ o.supplier }}{% endif %}</span>
+    {% if o.repair_id %}<a class="order-repair-link" href="{{ url_for('repairs.detail',repair_id=o.repair_id) }}">#{{ '%04d'|format(o.repair_id) }} · {{ o.repair_brand }} {{ o.repair_model }} {{ icon('chevron') }}</a>{% endif %}
+    {% if o.reference %}<small class="muted">{{ _('Référence') }} : {{ o.reference }}</small>{% endif %}
+    <small class="muted">{{ (o.received_at or o.created_at)|date_time }}</small>
+  </div>
+  <div class="order-card-actions">{{ badge(o.state) }}<small>{{ o.unit_cost|money }} {{ _('par unité') }}</small>
+  {% if o.state!='Reçue' and can('inventory.manage') %}<form method="post" action="{{ url_for('inventory.receive',order_id=o.id) }}">{{ csrf() }}<button class="button secondary small">{{ icon('check') }}{{ _('Réceptionner') }}</button></form>{% endif %}</div>
+</div>
+{% endmacro %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/inventory.css',v='0.14') }}">
+<script defer src="{{ url_for('static',filename='js/inventory.js',v='0.14') }}"></script>
+{% set pending=orders|rejectattr('state','equalto','Reçue')|list %}
+{% set received=orders|selectattr('state','equalto','Reçue')|list %}
+<div class="page-heading"><div><h1>{{ _('Stock & commandes') }}</h1><p class="muted">{{ stock|length }} {{ _('article(s)') }} · {{ pending|length }} {{ _('commande(s) en cours') }}</p></div>{% if can('inventory.manage') %}<a class="button primary" href="#new-order">{{ icon('plus') }}{{ _('Nouvelle commande') }}</a>{% endif %}</div>
+<div class="inventory-workspace {{ 'inventory-readonly' if not can('inventory.manage') else '' }}">
+  <section class="panel"><div class="section-heading"><h2>{{ _('Commandes en cours') }}</h2><span class="badge sky">{{ pending|length }}</span></div>
+  {% for o in pending %}{{ order_card(o) }}{% else %}<p class="empty compact">{{ _('Aucune commande en cours.') }}</p>{% endfor %}
+  {% if received %}<details class="inventory-history"><summary>{{ _('Commandes reçues') }} <span class="muted">{{ received|length }}</span></summary><div>{% for o in received %}{{ order_card(o) }}{% endfor %}</div></details>{% endif %}
+  </section>
+  {% if can('inventory.manage') %}<form class="panel order-form" id="new-order" method="post" action="{{ url_for('inventory.order') }}" data-order-form>{{ csrf() }}
+    <h2>{{ _('Nouvelle commande') }}</h2>
+    <fieldset class="order-kind"><legend class="sr-only">{{ _('Type de commande') }}</legend>
+      <label><input type="radio" name="kind" value="stock" checked><span>{{ icon('box') }}{{ _('Réassort') }}</span></label>
+      <label><input type="radio" name="kind" value="repair"><span>{{ icon('tools') }}{{ _('Pièce de réparation') }}</span></label>
+    </fieldset>
+    <div data-order-section="stock">
+      <div class="field"><label for="order-stock-mode">{{ _('Article') }}</label><select id="order-stock-mode" name="stock_mode" data-stock-mode><option value="existing" {{ 'selected' if stock else '' }}>{{ _('Article existant') }}</option><option value="new" {{ 'selected' if not stock else '' }}>{{ _('Nouvel article') }}</option></select></div>
+      <div data-stock-section="existing"><div class="field"><label for="order-stock">{{ _('Article à réapprovisionner') }}</label><select id="order-stock" name="stock_id" data-order-required><option value="">{{ _('Choisir un article') }}</option>{% for s in stock %}<option value="{{ s.id }}">{{ s.name }} · {{ s.qty }} {{ _('en stock') }}</option>{% endfor %}</select></div></div>
+      <div data-stock-section="new"><div class="field"><label for="order-article-name">{{ _('Nom de l’article') }}</label><input id="order-article-name" name="article_name" maxlength="300" data-order-required placeholder="{{ _('Ex. Câble USB-C') }}"></div>
+        <details class="order-extra"><summary>{{ _('Référence et rangement') }}</summary><div class="fields spaced">{{ field('sku','Référence') }}{{ field('location','Emplacement') }}{{ field('minimum','Seuil d’alerte','1','number',false,'1') }}</div></details>
+      </div>
+    </div>
+    <div data-order-section="repair"><div class="field"><label for="order-part-name">{{ _('Pièce ou modèle') }}</label><input id="order-part-name" name="part_name" maxlength="300" data-order-required placeholder="{{ _('Ex. Écran iPhone 14') }}"></div>{{ repair_select(repairs,optional=true) }}
+      <details class="order-extra"><summary>{{ _('Référence fournisseur') }}</summary><div class="field spaced"><label for="order-part-reference">{{ _('Référence') }}</label><input id="order-part-reference" name="reference" maxlength="100"></div></details>
+    </div>
+    <div class="fields order-common">{{ field('qty','Quantité','1','number',true,'1') }}{{ field('cost','Coût unitaire CAD','','number') }}<div class="field full"><label for="order-supplier">{{ _('Fournisseur') }}</label><input id="order-supplier" name="supplier" maxlength="300"></div></div>
+    <button class="button primary full-button">{{ _('Enregistrer la commande') }}{{ icon('arrow') }}</button>
+    <small class="muted block spaced">{{ _('À transmettre au fournisseur manuellement.') }}</small>
+  </form>{% endif %}
+</div>
+<section class="panel"><div class="section-heading"><h2>{{ _('Articles en stock') }}</h2><span class="badge lavender">{{ stock|length }}</span></div>
+  {% if can('inventory.manage') %}<details class="inventory-add"><summary>{{ icon('plus') }}{{ _('Ajouter un article') }}</summary><form method="post" action="{{ url_for('inventory.stock') }}">{{ csrf() }}<div class="fields spaced">{{ field('name','Nom *','',required=true) }}{{ field('sku','Référence') }}{{ field('location','Emplacement') }}{{ field('qty','Quantité','0','number',true,'1') }}{{ field('minimum','Seuil d’alerte','1','number',true,'1') }}{{ field('cost','Coût unitaire CAD','0','number',true) }}</div><button class="button primary">{{ _('Ajouter l’article') }}</button></form></details>{% endif %}
+  <div class="inventory-articles">{% for s in stock %}<div class="stock-card"><div class="section-heading"><div><strong>{{ s.name }}</strong><p class="muted">{{ s.sku or _('Sans référence') }} · {{ s.location or _('Emplacement non renseigné') }}</p></div><span class="badge {{ 'peach' if s.qty<=s.minimum else 'mint' }}">{{ s.qty }} {{ _('en stock') }}</span></div><small>{{ _('Seuil :') }} {{ s.minimum }} {{ _('· Coût unitaire :') }} {{ s.cost|money }}</small>
+  {% if can('inventory.manage') %}<details class="spaced"><summary>{{ _('Entrée / sortie') }}</summary><form method="post" action="{{ url_for('inventory.move',stock_id=s.id) }}">{{ csrf() }}<div class="fields spaced"><div class="field"><label>{{ _('Mouvement') }}</label><select name="direction"><option value="in">{{ _('Entrée') }}</option><option value="out">{{ _('Sortie') }}</option></select></div>{{ field('qty','Quantité','1','number',true,'1') }}<div class="field full"><label>{{ _('Motif') }}</label><input name="reason" required maxlength="300" placeholder="{{ _('Réparation #…, livraison…') }}"></div></div><button class="button secondary">{{ _('Valider le mouvement') }}</button></form></details>
+  <details class="spaced"><summary>{{ _('Modifier l’article') }}</summary><form method="post" action="{{ url_for('inventory.edit',stock_id=s.id) }}">{{ csrf() }}<div class="fields spaced">{{ field('name','Nom',s.name,required=true) }}{{ field('sku','Référence',s.sku) }}{{ field('location','Emplacement',s.location) }}{{ field('minimum','Seuil',s.minimum,'number',true,'1') }}{{ field('cost','Coût unitaire CAD',s.cost/100,'number',true) }}</div><button class="button secondary">{{ _('Enregistrer') }}</button></form></details>{% endif %}
+  </div>{% else %}<p class="empty compact">{{ _('Aucun article en stock.') }}</p>{% endfor %}</div>
+</section>
+{% if moves %}<details class="panel inventory-history"><summary>{{ _('Derniers mouvements') }}</summary><div>{% for m in moves %}<div class="record-row"><div class="record-body"><strong>{{ m.name }} · {{ '+' if m.delta>0 else '' }}{{ m.delta }}</strong><span>{{ m.reason }} · {{ m.created_at|date_time }}</span></div></div>{% endfor %}</div></details>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon,back_link %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/sales.css',v='0.20') }}">
+{{ back_link(url_for('price_scan.scan'),'Scan prix') }}
+<div class="page-heading"><div><p class="eyebrow">{{ _('VENTE D’ARTICLES') }}</p><h1>{{ _('Factures') }}</h1></div><a class="button primary" href="{{ url_for('price_scan.scan') }}">{{ icon('plus') }}{{ _('Nouvelle vente') }}</a></div>
+<section class="panel sales-invoices" aria-label="{{ _('Factures') }}">
+<div class="section-heading"><h2>{{ _('Historique des ventes') }}</h2><span class="count-chip">{{ total_count }}</span></div>
+{% for invoice in invoices %}<a class="sales-invoice-row" href="{{ url_for('sales.invoice',invoice_id=invoice.id) }}"><span class="sales-invoice-mark">{{ icon('book') }}</span><span class="sales-invoice-info"><strong>{{ _('Facture') }} FA-{{ '%06d'|format(invoice.id) }}</strong><small>{{ invoice.created_at|date_time }}{% if invoice.customer_name %} · {{ invoice.customer_name }}{% endif %}</small><small>{{ _('Carte') if invoice.payment_method=='card' else _('Espèces') }}</small></span><strong class="sales-invoice-value">{{ invoice.total|money }}</strong>{{ icon('chevron') }}</a>
+{% else %}<div class="empty sales-invoices-empty">{{ icon('book') }}<h2>{{ _('Aucune facture pour le moment') }}</h2><p>{{ _('Ajoutez des articles au panier dans Scan prix pour créer votre première facture.') }}</p></div>{% endfor %}
+{% if pages>1 %}<nav class="sales-pagination" aria-label="{{ _('Pages des factures') }}">{% if page>1 %}<a class="button secondary small" href="{{ url_for('sales.invoices',page=page-1) }}">← {{ _('Précédent') }}</a>{% endif %}<span>{{ page }} / {{ pages }}</span>{% if page<pages %}<a class="button secondary small" href="{{ url_for('sales.invoices',page=page+1) }}">{{ _('Suivant') }} →</a>{% endif %}</nav>{% endif %}
+</section>
+{% endblock %}

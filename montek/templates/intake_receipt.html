@@ -1,0 +1,12 @@
+{% extends 'customer_base.html' %}{% from 'intake_fields.html' import preview with context %}{% from 'macros.html' import receipt_action %}
+{% block content %}
+<section class="panel receipt-panel">
+<nav class="receipt-workshop-actions" aria-label="{{ _('Retour à l’atelier') }}"><a class="button secondary small" href="{{ url_for('intake.exit') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6M3 12h18"/></svg>{{ _('Retour à l’atelier') }}</a></nav>
+<span class="receipt-check" aria-hidden="true">✓</span><h1>{{ _('Votre fiche est enregistrée') }}</h1><p class="subtitle">{{ intake.first_name }} {{ intake.last_name }}</p>
+{{ receipt_action(url_for('receipts.customer')) }}
+{% if repair %}<p class="receipt-number">{{ _('Dossier') }} #{{ '%04d'|format(repair.id) }}</p><img class="receipt-qr" src="{{ url_for('intake.qr_image') }}" alt="{{ _('QR de votre dossier') }}"><strong>{{ repair.brand }} {{ repair.model }}</strong>{% else %}<p class="receipt-number">{{ _('Fiche') }} #{{ '%04d'|format(intake.id) }}</p>{% endif %}
+<dl class="receipt-details"><div><dt>{{ _('Téléphone') }}</dt><dd>{{ intake.phone }}</dd></div><div><dt>{{ _('Courriel') }}</dt><dd>{{ intake.email }}</dd></div><div><dt>{{ _('Date d’entrée') }}</dt><dd>{{ intake.received_at|date_time }}</dd></div>{% if repair %}<div><dt>{{ _('Date de sortie') }}</dt><dd>{{ repair.handed_over_at|date_time if repair.handed_over_at else _('À la remise de l’appareil') }}</dd></div>{% endif %}</dl>
+{% if intake.photo %}<img class="receipt-photo" loading="lazy" decoding="async" src="{{ url_for('intake.photo_image',preview=1) }}" alt="{{ _('Photo de l’appareil') }}">{% endif %}
+{% if acceptance_signed %}{{ preview(intake.acceptance_signature,'Signature d’acceptation',intake.acceptance_signed_at|default('')) }}{% endif %}
+</section>
+{% endblock %}

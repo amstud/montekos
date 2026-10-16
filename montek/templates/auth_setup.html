@@ -1,0 +1,13 @@
+{% extends 'auth_base.html' %}{% from 'macros.html' import csrf %}
+{% block content %}
+<p class="eyebrow">{{ _('PREMIER DÉMARRAGE') }}</p><h1>{{ _('Créer l’administrateur') }}</h1>
+<p class="subtitle">{{ _('Ce compte gère l’équipe, les réglages et les sauvegardes.') }}</p>
+<form method="post" class="auth-form">{{ csrf() }}
+<div class="field"><label for="setup-name">{{ _('Nom affiché') }}</label><input id="setup-name" name="name" type="text" value="{{ request.form.get('name','') }}" autocomplete="name" maxlength="80" required autofocus></div>
+<div class="field"><label for="setup-username">{{ _('Identifiant') }}</label><input id="setup-username" name="username" type="text" value="{{ request.form.get('username','') }}" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,63}" required><small>{{ _('3 à 64 lettres ou chiffres, sans espace.') }}</small></div>
+<div class="field"><label for="setup-email">{{ _('Courriel (facultatif)') }}</label><input id="setup-email" name="email" type="email" value="{{ request.form.get('email','') }}" autocomplete="email" maxlength="254"></div>
+<div class="field"><label for="setup-password">{{ _('Mot de passe') }}</label><input id="setup-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>{{ _('Au moins 10 caractères.') }}</small></div>
+<div class="field"><label for="setup-confirm">{{ _('Confirmer le mot de passe') }}</label><input id="setup-confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div>
+<button class="button primary full-button">{{ _('Créer mon compte') }}</button>
+</form>
+{% endblock %}

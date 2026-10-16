@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ ui_language }}" data-paper="{{ paper }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ _('Reçu de prise en charge') }} · {{ config_shop.shop }}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/receipt.css') }}?v=0.27">
+<script defer src="{{ url_for('static',filename='js/receipt.js') }}?v=0.27"></script>
+</head>
+<body>
+<nav class="receipt-toolbar" aria-label="{{ _('Impression du reçu') }}">
+<div class="receipt-navigation"><a class="receipt-back" href="{{ back_url }}">← {{ _('Retour au reçu') if customer else _('Retour') }}</a>{% if customer %}<a class="receipt-workshop-return" href="{{ url_for('intake.exit') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6M3 12h18"/></svg>{{ _('Retour à l’atelier') }}</a>{% endif %}</div>
+<div class="receipt-print-controls"><label for="receipt-paper">{{ _('Papier') }}</label><select id="receipt-paper" data-receipt-paper><option value="80" {{ 'selected' if paper=='80' else '' }}>80 mm</option><option value="58" {{ 'selected' if paper=='58' else '' }}>58 mm</option><option value="56" {{ 'selected' if paper=='56' else '' }}>56 mm</option></select><button type="button" class="receipt-print-button" data-receipt-print><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 16H4V8h16v8h-3M7 13h10v8H7z"/><path d="M17 10h.01"/></svg>{{ _('Imprimer') }}</button></div>
+</nav>
+<p class="receipt-print-note">{{ _('Choisissez votre imprimante de caisse et le même format de papier dans la fenêtre d’impression.') }}</p>
+<p class="receipt-print-note">{{ _('Échelle : 100 %. En-têtes et pieds de page désactivés.') }}</p>
+<p class="receipt-print-note">{{ _('Trois copies sont préparées automatiquement. Laissez le nombre de copies de l’imprimante à 1.') }}</p>
+<noscript><p class="receipt-print-note">{{ _('Utilisez le menu Imprimer de votre navigateur.') }}</p></noscript>
+{% for copy in range(1,4) %}{% set copy_suffix='' if copy==1 else '-' ~ copy %}{% include 'receipt_copy.html' %}{% endfor %}
+</body></html>

@@ -1,0 +1,127 @@
+MONTEK OS 0.27 — DÉMARRAGE
+
+INSTALLER
+1. Extraire entièrement Montek-OS-Web-v0.27.zip.
+2. Installer Python 3.10 ou plus.
+3. Ouvrir montek-web, puis installer.bat et lancer.bat.
+Il n’y a que deux BAT : installer et lancer.
+Sur le PC, choisir 2 et ouvrir http://127.0.0.1:5000.
+Connexion initiale : admin / 3416. Garder le serveur ouvert pendant l’utilisation.
+
+COMPTES
+Réglages > Équipe : créer les comptes avec courriel, rôle et mot de passe initial.
+Technicien : dossiers, statuts, emplacement, diagnostic, devis, estimation manuelle,
+contacts, signature de sortie et tâches autorisées. Pas de Scan prix, création de
+fiche client/appareil, rapports de revenus, prix final ou enregistrement des paiements.
+Accueil / réception : création/modification des fiches, outils, ventes et rapports.
+Manager : accueil + équipe hors administrateurs + suppression confirmée des dossiers.
+Administrateur : tous les accès, connexions privées et base de données.
+Mon compte : chaque membre, y compris technicien, choisit sa langue et peut changer
+son mot de passe. La langue est propre au compte. Déconnexion dans le volet des outils.
+Retour de l’espace client à l’atelier : code 9030.
+
+ACCUEIL ET TABLETTE
+Quatre compteurs : appareils en cours, mes appareils, à traiter et prêts à remettre.
+À traiter combine retards et dossiers liés à une tâche urgente, sans compter deux
+fois le même appareil. Les tâches et fiches attribuées au compte figurent en dessous.
+Une petite tuile Commandes en cours donne les pièces et réassorts restant à suivre.
+Le menu gauche se replie en icônes avec son bouton ; aucun geste de glissement.
+Tous les outils ou le bouton de menu en haut à droite ouvrent le volet.
+L’orange est la couleur principale ; le mode clair utilise des surfaces unies.
+Agrandir la signature, tracer, puis Terminer et enregistrer le formulaire.
+Fermer le panier avec son bouton en haut ; son contenu défile séparément.
+Les animations sont discrètes et la fermeture du panier libère immédiatement la
+navigation. Contrôles Chromium aux largeurs 390/834/1194/1440 px, avec simulation
+de certaines API Safari absentes : ce ne sont pas des essais WebKit ou iPad physique.
+
+FICHE CLIENT
+Nom, prénom et téléphone obligatoires ; courriel facultatif.
+Moi-même : type d’appareil, marque, modèle et problème obligatoires.
+L’atelier : les mêmes options restent visibles, avec saisie facultative.
+Une photo, les quatre politiques, le diagnostic de 35 $ et la signature sont requis.
+Tout accepter coche les consentements ; la signature reste à tracer.
+Le badge Fiche client additionne les fiches à compléter par l’atelier et celles déjà
+remplies par les clients mais pas encore vérifiées.
+Attribuer une fiche à un membre actif : elle apparaît sur son accueil. Le technicien
+consulte ses fiches attribuées ; l’accueil ou un responsable les complète/vérifie.
+
+DOSSIERS ET IMPRESSION
+Statuts : À diagnostiquer, En réparation, En attente de pièces, Réparation terminée,
+Prêt, Remis et Annulé. Les annulés ont leur section et sortent des listes actives.
+Prêt demande un prix final TTC. Ce prix reste modifiable avec confirmation.
+Estimation TTC saisissable manuellement. Le diagnostic de 35 $ et la réparation ont
+chacun leur état payé/non payé ; enregistrer un état ne débite aucune carte.
+Cliquer sur À établir ou sur le montant estimé dans Appareils pour le saisir
+directement. Le bouton Filtres réunit recherche, statut, priorité, équipier et tri.
+Urgente inclut les retards actifs hors Prêt sans modifier leur priorité enregistrée ;
+Normale, Faible et Haute restent disponibles. Les textes sont agrandis.
+Au passage à Remis, la réparation devient automatiquement Payée au prix final.
+Le diagnostic conserve son état. Les rôles autorisés peuvent ensuite corriger
+en Non payée ; enregistrer le même statut Remis ne rétablit pas ce paiement.
+Diagnostic technique : créer un nouveau rapport ou modifier celui de votre choix.
+Chaque rapport garde ses photos. Les anciens rapports restent conservés.
+Le bouton Imprimer prépare trois exemplaires. Dans le navigateur, laisser Copies = 1,
+choisir le papier et l’échelle 100 %, sans en-têtes ni pieds de page.
+Le reçu comporte l’estimation, les paiements et les signatures, sans photos.
+Rapports > Imprimer le rapport : rapport quotidien du jour indiqué, format caisse
+56/58/80 mm et trois copies. Choisir un jour dans le calendrier pour le changer.
+Remises et factures accessoires restent séparées ; les factures Square de test
+sont exclues. Les taxes sont déjà comprises. Il s’agit d’un rapport interne.
+
+TÂCHES, PHOTOS ET PANIER
+L’accueil montre les tâches attribuées au compte connecté. Tâches et Liste quotidienne
+affichent toute l’équipe. L’accueil, les managers et les administrateurs peuvent
+attribuer plusieurs personnes et choisir les jours de répétition. Une tâche partagée
+se coche une fois pour l’équipe par jour.
+Pour choisir un dossier : rechercher client, appareil ou numéro, utiliser la liste
+ou scanner le QR. Le choix remplit le champ sans envoyer le formulaire.
+Les originaux photo sont préparés sur le PC ; le téléphone reçoit un petit aperçu.
+Scan prix > Panier : article libre ou prix unitaire HT modifiable, catalogue inchangé.
+Le moteur avancé se télécharge sur le PC avec reprise en cas de coupure ; relancer
+si les tentatives échouent. La précision dépend des références du catalogue.
+
+NOTES DE FERMETURE ET WHATSAPP
+Tous les outils > Notes de fermeture : générer le résumé des dossiers et commandes
+en cours, le compléter puis Copier ou Partager. Choisir vous-même le groupe WhatsApp.
+La date choisie est celle du titre ; le résumé utilise l’état actuel, sans historique
+quotidien figé. Aucun groupe n’est connecté et aucun message n’est envoyé automatiquement.
+La messagerie interne a été retirée ; ses anciennes données restent conservées.
+
+TÉLÉPHONE / TABLETTE EN HTTPS
+1. Installer Tailscale : https://tailscale.com/download
+2. Connecter PC et appareils mobiles au même compte.
+3. Activer MagicDNS et HTTPS : https://login.tailscale.com/admin/dns
+4. Dans lancer.bat, choisir 5 et ouvrir l’adresse HTTPS …ts.net affichée.
+5. Se connecter à Montek et autoriser la caméra.
+Le certificat est automatique. Tailscale et Montek restent ouverts sur le PC.
+Entrée choisit 5 ; le choix 2 permet d’utiliser le PC en attendant.
+Autres modes réseau : docs/CAMERA_DIRECTE.md.
+
+SQUARE TERMINAL ET GMAIL
+Administrateur : Réglages > Square Terminal.
+Créer une application sur https://developer.squareup.com/apps, saisir le jeton
+Production dans Montek, choisir l’établissement canadien CAD, associer le terminal
+avec le code créé dans Montek, vérifier puis activer Square.
+Sandbox utilise un terminal virtuel sans encaissement réel.
+La liaison réelle n’est pas préconfigurée. Voir docs/SQUARE.md.
+Un paiement en attente se reprend avec Actualiser le paiement.
+Réglages > Récupération par courriel : Gmail, mot de passe d’application Google,
+adresse HTTPS accessible au destinataire. Enregistrer puis vérifier la connexion.
+Ajouter un courriel aux comptes, y compris admin. Aucun Gmail réel n’est livré.
+Un lien Tailscale exige que le destinataire soit connecté à ce réseau privé.
+
+METTRE À JOUR
+Arrêter Montek avec Ctrl+C. Sauvegarder tout instance et le copier dans le nouveau
+montek-web. Ne pas copier .venv. Exécuter installer.bat puis lancer.bat.
+Garder les réglages privés Square/Gmail/Tailscale, exclus des sauvegardes SQLite/JSON.
+Résoudre les paiements en attente avant restauration. Voir MISE_A_JOUR.txt et
+README.md. Les essais et limites sont décrits dans docs/VALIDATION.md.
+
+NOUVEAUTÉS 0.27
+Liste Appareils plus lisible, filtres réunis, estimation modifiable dans la ligne,
+suivi de réparation payé au passage à Remis, petite tuile commandes sur l’accueil.
+Copier le résumé est centré. Rapport quotidien imprimable en format caisse.
+Diagnostics multiples avec photos propres à chaque rapport et sauvegardes adaptées.
+Le schéma de la base passe en version 27 au démarrage, sans effacer les dossiers.
+Les quatre priorités, l’attribution après création, le diagnostic offert et la
+navigation sans glissement de la version précédente restent disponibles.

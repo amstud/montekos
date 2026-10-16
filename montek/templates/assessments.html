@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon,badge %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ _("Diagnostics") }}</h1></div></div>
+<section class="panel"><div class="section-heading"><h2>{{ _("Appareils à suivre") }} <span class="count">{{ repairs|length }}</span></h2><span class="muted">{{ pending }} {{ _("à diagnostiquer ·") }} {{ completed }} {{ _("diagnostic(s) enregistré(s)") }}</span></div>
+{% for r in repairs %}<article class="assessment-row"><a class="assessment-device" href="{{ url_for('repairs.detail',repair_id=r.id) }}"><span class="device-mark type-{{ r.device_type }}">{{ icon(device_icons.get(r.device_type,'device')) }}</span><div><strong>{{ r.brand }} {{ r.model }}</strong><small>{{ r.client }} · #{{ '%04d'|format(r.id) }}</small><p>{{ r.problem }}</p></div></a><div class="assessment-actions"><a class="button primary small" href="{{ url_for('repairs.diagnosis',repair_id=r.id) }}">{{ icon('diagnosis') }}{{ _('Voir le diagnostic') if r.diagnostic_state=='completed' else _('Reprendre') if r.diagnostic_state=='skipped' else _('Diagnostiquer') }}</a></div></article>
+{% else %}<div class="empty">{{ icon('diagnosis') }}<h3>{{ _("Aucun appareil en cours.") }}</h3>{% if can('repairs.create') %}<a class="button primary spaced" href="{{ url_for('repairs.reception') }}">{{ icon('plus') }}{{ _("Recevoir un appareil") }}</a>{% endif %}</div>{% endfor %}</section>
+{% endblock %}

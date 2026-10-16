@@ -1,0 +1,8 @@
+/* Share receipt.css page width, equal insets, copy breaks and print controls. */
+.daily-report-receipt .receipt-section dl>div{grid-template-columns:minmax(0,1fr) auto}
+.daily-report-receipt .receipt-section dd{text-align:right;font-variant-numeric:tabular-nums}
+.report-receipt-note{font-size:10px;line-height:1.5;margin-bottom:0}
+.report-receipt-records article{display:flex;justify-content:space-between;gap:2mm;padding:1mm 0;break-inside:avoid;page-break-inside:avoid}
+.report-receipt-records article>div{min-width:0}
+.report-receipt-records article>div>strong,.report-receipt-records article>div>span{display:block}
+.report-receipt-records article>strong{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}

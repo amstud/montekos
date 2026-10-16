@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon %}
+{% from 'navigation_tools.html' import tool_links with context %}
+{% block content %}<div class="page-heading"><div><h1>{{ _("Outils") }}</h1></div></div>
+<div class="tool-grid">{{ tool_links() }}</div>
+{% if current_user %}<section class="panel own-account"><div><h2>{{ current_user.name }}</h2><p class="muted">{{ _(role_labels[current_user.role]) }}</p></div><a class="button secondary" href="{{ url_for('auth.password') }}">{{ _('Mon compte') }}</a><form method="post" action="{{ url_for('auth.logout') }}">{% from 'macros.html' import csrf %}{{ csrf() }}<button class="text-button">{{ _('Se déconnecter') }}</button></form></section>{% endif %}{% endblock %}

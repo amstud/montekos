@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% from 'macros.html' import back_link,icon %}
+{% block content %}
+{{ back_link(url_for('core.dashboard'),'Accueil') }}
+<div class="page-heading"><div><h1>{{ _('Fiche client attribuée') }} #{{ intake.id }}</h1><p class="subtitle">{{ intake.first_name }} {{ intake.last_name }} · {{ intake.received_at|date_time }}</p></div><span class="badge amber">{{ _('À vérifier') if intake.repair_id else _('À compléter par l’atelier') }}</span></div>
+<section class="panel"><h2>{{ _('Appareil') }}</h2><dl class="receipt-details"><div><dt>{{ _('Marque') }}</dt><dd>{{ intake.brand or '—' }}</dd></div><div><dt>{{ _('Modèle') }}</dt><dd>{{ intake.model or '—' }}</dd></div><div><dt>{{ _('Problème signalé') }}</dt><dd>{{ intake.problem or '—' }}</dd></div><div><dt>{{ _('Accessoires') }}</dt><dd>{{ intake.accessories or '—' }}</dd></div><div><dt>{{ _('Attribuer à') }}</dt><dd>{{ intake.assigned_name }}</dd></div></dl>
+{% if intake.repair_id %}<a class="button primary" href="{{ url_for('repairs.detail',repair_id=intake.repair_id) }}">{{ _('Voir le dossier') }} {{ icon('arrow') }}</a>{% elif can('repairs.create') %}<a class="button primary" href="{{ url_for('intake.complete',intake_id=intake.id) }}">{{ _('Compléter') }} {{ icon('arrow') }}</a>{% else %}<p class="muted">{{ _('La réception complètera cette fiche avant la création du dossier.') }}</p>{% endif %}
+</section>
+{% endblock %}

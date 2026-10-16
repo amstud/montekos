@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ ui_language }}" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141f">
+<title>{{ _(title) }} · {{ config_shop.shop }}</title>
+<script src="{{ url_for('static',filename='js/theme-init.js',v='0.27') }}"></script>
+<link rel="icon" href="{{ url_for('static',filename='icon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/app.css',v='0.19') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/dialog-compat.css',v='0.27') }}">
+<script defer src="{{ url_for('static',filename='js/dialog-compat.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/form-compat.js',v='0.27') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/intake.css',v='0.27') }}">
+<script>window.MONTEK_I18N={{ ui_strings|tojson }};</script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/signatures.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/tablet.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/release-motion.css',v='0.27') }}">
+<script defer src="{{ url_for('static',filename='js/signatures.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/photos.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/intake-device.js',v='0.27') }}"></script>
+</head>
+<body class="customer-mode">
+{% include 'customer_device_icons.html' %}
+<header class="customer-header"><div><strong>{{ config_shop.shop }}</strong><small>{{ _('Fiche de prise en charge') }}</small></div></header>
+<main class="customer-page" id="main-content">
+{% for category,message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}" role="status">{{ _(message) }}</div>{% endfor %}
+{% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="customer-footer"><a href="{{ url_for('intake.exit') }}">{{ _('Retour à l’atelier') }}</a></footer>
+</body></html>

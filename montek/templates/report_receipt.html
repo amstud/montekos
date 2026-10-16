@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{ ui_language }}" data-paper="{{ paper }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ _('Rapport quotidien') }} · {{ day_label }} · {{ config_shop.shop }}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/receipt.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/report-receipt.css',v='0.27') }}">
+<script defer src="{{ url_for('static',filename='js/receipt.js',v='0.27') }}"></script></head>
+<body>
+<nav class="receipt-toolbar" aria-label="{{ _('Impression du rapport') }}">
+<div class="receipt-navigation"><a class="receipt-back" href="{{ back_url }}">← {{ _('Retour aux rapports') }}</a></div>
+<div class="receipt-print-controls"><label for="receipt-paper">{{ _('Papier') }}</label><select id="receipt-paper" data-receipt-paper>{% for width in ['80','58','56'] %}<option value="{{ width }}"{% if paper==width %} selected{% endif %}>{{ width }} mm</option>{% endfor %}</select><button type="button" class="receipt-print-button" data-receipt-print><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 16H4V8h16v8h-3M7 13h10v8H7z"/></svg>{{ _('Imprimer') }}</button></div></nav>
+<p class="receipt-print-note">{{ _('Choisissez votre imprimante de caisse et le même format de papier dans la fenêtre d’impression.') }} {{ _('Échelle : 100 %. En-têtes et pieds de page désactivés.') }}</p>
+<p class="receipt-print-note">{{ _('Trois copies sont préparées automatiquement. Laissez le nombre de copies de l’imprimante à 1.') }}</p>
+<noscript><p class="receipt-print-note">{{ _('Utilisez le menu Imprimer de votre navigateur.') }}</p></noscript>
+{% for copy in range(1,4) %}<main class="thermal-receipt daily-report-receipt" data-receipt-copy="{{ copy }}" aria-label="{{ _('Rapport quotidien') }}">
+<header class="receipt-shop"><h1>{{ config_shop.shop }}</h1><p>{{ _('Rapport quotidien') }}</p><strong>{{ day_label }}</strong><p>{{ _('Heure de l’atelier (Toronto)') }}</p></header>
+<section class="receipt-section"><h2>{{ _('Activité de l’atelier') }}</h2><dl>
+<div><dt>{{ _('Dossiers reçus') }}</dt><dd>{{ report.arrivals }}</dd></div>
+<div><dt>{{ _('Appareils remis') }}</dt><dd>{{ report.returned }}</dd></div>
+<div class="receipt-price"><dt>{{ _('Montant à la remise') }}</dt><dd>{{ report.returned_amount|money }}</dd></div>
+</dl><p class="report-receipt-note">{{ _('Prix finaux, taxes comprises. Ce montant ne constitue pas un relevé des encaissements.') }}</p>
+{% if report.missing_prices %}<p class="report-receipt-note">{{ _('Dossiers remis sans prix final') }} : {{ report.missing_prices }}</p>{% endif %}
+</section>
+{% if report.returned %}<section class="receipt-section"><h2>{{ _('Détail des remises') }}</h2><div class="report-receipt-records">
+{% for item in report.activity %}{% if item.returned %}<article><div><strong>#{{ '%04d'|format(item.repair.id) }}</strong><span>{{ item.repair.brand }} {{ item.repair.model }}</span></div><strong>{{ item.repair.final_price|money if item.repair.final_price is not none else '—' }}</strong></article>{% endif %}{% endfor %}
+</div></section>{% endif %}
+<section class="receipt-section"><h2>{{ _('Factures accessoires du jour') }}</h2><dl>
+<div><dt>{{ _('Nombre de factures') }}</dt><dd>{{ sales.count }}</dd></div>
+<div><dt>{{ _('Sous-total') }}</dt><dd>{{ sales.subtotal|money }}</dd></div>
+{% if sales.discount %}<div><dt>{{ _('Rabais') }}</dt><dd>−{{ sales.discount|money }}</dd></div>{% endif %}
+{% if sales.fee %}<div><dt>{{ _('Frais supplémentaires') }}</dt><dd>{{ sales.fee|money }}</dd></div>{% endif %}
+<div><dt>{{ _('TPS') }}</dt><dd>{{ sales.tps|money }}</dd></div>
+<div><dt>{{ _('TVQ') }}</dt><dd>{{ sales.tvq|money }}</dd></div>
+<div class="receipt-price"><dt>{{ _('Montant facturé TTC') }}</dt><dd>{{ sales.total|money }}</dd></div>
+<div><dt>{{ _('Carte') }}</dt><dd>{{ sales.card|money }}</dd></div>
+<div><dt>{{ _('Espèces après arrondi') }}</dt><dd>{{ sales.cash|money }}</dd></div>
+{% if sales.cash_rounding %}<div><dt>{{ _('Arrondi espèces') }}</dt><dd>{% if sales.cash_rounding>0 %}+{% endif %}{{ sales.cash_rounding|money }}</dd></div>{% endif %}
+</dl><p class="report-receipt-note">{{ _('Montants des factures enregistrées, taxes incluses. Les factures accessoires restent séparées des remises de réparations.') }}</p>
+{% if sales.test_count %}<p class="report-receipt-note">{{ _('Factures Square en mode test exclues') }} : {{ sales.test_count }}</p>{% endif %}
+</section>
+{% if sales.invoices %}<section class="receipt-section"><h2>{{ _('Détail des factures accessoires') }}</h2><dl>{% for invoice in sales.invoices %}<div><dt>FA-{{ '%06d'|format(invoice.id) }}</dt><dd>{{ invoice.total|money }}</dd></div>{% endfor %}</dl></section>{% endif %}
+<footer class="receipt-section report-receipt-note">{{ _('Document interne. Ce rapport ne remplace pas une facture client ni un relevé du terminal de paiement.') }}</footer>
+</main>{% endfor %}
+</body></html>

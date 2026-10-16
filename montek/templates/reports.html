@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon,badge,back_link %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/reports.css',v='0.27') }}">
+<script defer src="{{ url_for('static',filename='js/reports.js',v='0.14') }}"></script>
+<div class="reports-page">
+{{ back_link(url_for('core.tools'),'Tous les outils') }}
+<div class="page-heading"><div><p class="eyebrow">{{ _('Activité de l’atelier') }}</p><h1>{{ _('Rapports') }}</h1></div><div class="report-heading-actions"><div class="report-print-action"><a class="button primary" href="{{ print_url }}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 16H4V8h16v8h-3M7 13h10v8H7z"/></svg>{{ _('Imprimer le rapport') }}</a><small>{{ _('Rapport quotidien du') }} {{ print_day_label }}</small></div><a class="button secondary" href="{{ export_url }}">{{ icon('download') }}{{ _('Exporter CSV') }}</a></div></div>
+<section class="report-filter panel" aria-label="{{ _('Choisir une période') }}">
+<nav class="report-presets" aria-label="{{ _('Période') }}">
+{% for key,label in [('day','Jour'),('week','Semaine'),('month','Mois'),('year','Année'),('all','Tout')] %}<a href="{{ url_for('operations.reports',period=key,date=period.anchor.isoformat()) }}" class="{{ 'selected' if period.key==key else '' }}"{% if period.key==key %} aria-current="page"{% endif %}>{{ _(label) }}</a>{% endfor %}
+</nav>
+<div class="report-date-tools"><div class="report-step">
+{% if previous_period %}<a class="icon-button" href="{{ previous_period }}" aria-label="{{ _('Période précédente') }}">{{ icon('chevron') }}</a>{% else %}<button class="icon-button" disabled aria-label="{{ _('Période précédente') }}">{{ icon('chevron') }}</button>{% endif %}
+{% if next_period %}<a class="icon-button" href="{{ next_period }}" aria-label="{{ _('Période suivante') }}">{{ icon('chevron') }}</a>{% else %}<button class="icon-button" disabled aria-label="{{ _('Période suivante') }}">{{ icon('chevron') }}</button>{% endif %}</div>
+<details class="report-date-picker" data-report-picker{% if report_calendar.open %} open{% endif %}>
+<summary class="button secondary">{{ icon('calendar') }}<span>{{ period_label }}</span>{{ icon('chevron') }}</summary>
+<div class="report-calendar-popover"><div class="report-calendar-heading">
+{% if report_calendar.previous %}<a class="icon-button" href="{{ report_calendar.previous }}" aria-label="{{ _('Mois précédent') }}">{{ icon('chevron') }}</a>{% else %}<button class="icon-button" disabled aria-label="{{ _('Mois précédent') }}">{{ icon('chevron') }}</button>{% endif %}
+<h2>{{ report_calendar.label }}</h2>
+{% if report_calendar.next %}<a class="icon-button" href="{{ report_calendar.next }}" aria-label="{{ _('Mois suivant') }}">{{ icon('chevron') }}</a>{% else %}<button class="icon-button" disabled aria-label="{{ _('Mois suivant') }}">{{ icon('chevron') }}</button>{% endif %}</div>
+<div class="report-calendar" aria-label="{{ _('Calendrier des rapports') }}">
+{% for label in ['Lu','Ma','Me','Je','Ve','Sa','Di'] %}<span class="report-weekday" aria-hidden="true">{{ _(label) }}</span>{% endfor %}
+{% for cell in report_calendar.cells %}{% set cell_class='report-calendar-day'+(' outside' if cell.outside else '')+(' selected' if cell.selected else '')+(' today' if cell.today else '') %}
+{% if cell.url %}<a class="{{ cell_class }}" href="{{ cell.url }}" data-report-date="{{ cell.date }}" aria-label="{{ cell.label }} · {{ _('Réceptions') }} : {{ cell.arrivals }} · {{ _('Remises') }} : {{ cell.returned }}"{% if period.key=='day' and cell.selected %} aria-current="date"{% endif %}><span>{{ cell.day }}</span><small>{{ cell.count if cell.count else '·' }}</small></a>{% else %}<span class="{{ cell_class }} unavailable" aria-disabled="true"><span>{{ cell.day }}</span><small>·</small></span>{% endif %}
+{% endfor %}</div>
+<div class="report-calendar-foot"><small>{{ _('Entrées + remises') }}</small><a class="text-link" href="{{ report_calendar.month_url }}">{{ _('Consulter ce mois') }} {{ icon('arrow') }}</a></div>
+<form class="report-custom-range" action="{{ url_for('operations.reports') }}" method="get">
+<input type="hidden" name="period" value="custom"><h3>{{ _('Dates personnalisées') }}</h3>
+<div><label for="report-start">{{ _('Du') }}</label><input id="report-start" name="start" type="date" min="1900-01-01" max="{{ period.today.isoformat() }}" value="{{ period.start.isoformat() if period.start else period.today.isoformat() }}" required></div>
+<div><label for="report-end">{{ _('Au') }}</label><input id="report-end" name="end" type="date" min="1900-01-01" max="{{ period.today.isoformat() }}" value="{{ [period.end,period.today]|min if period.end else period.today.isoformat() }}" required></div>
+<button class="button primary">{{ _('Appliquer') }}</button></form></div></details>
+<a class="button secondary report-current" href="{{ today_url }}">{{ _('Période actuelle') }}</a></div></section>
+<div class="report-metrics">
+<article class="report-metric"><span>{{ _('Dossiers reçus') }}</span><strong>{{ report.arrivals }}</strong><small class="report-metric-foot"><i class="report-dot arrivals"></i>{{ _('Réceptions') }}</small></article>
+<article class="report-metric"><span>{{ _('Appareils remis') }}</span><strong>{{ report.returned }}</strong><small class="report-metric-foot"><i class="report-dot returns"></i>{{ _('Remises') }}</small></article>
+<article class="report-metric report-amount"><span>{{ _('Montant appareils remis') }}</span><strong>{{ report.returned_amount|money }}</strong><small>{{ _('Prix finaux · taxes comprises') }}</small></article>
+<article class="report-metric"><span>{{ _('Prix moyen à la remise') }}</span><strong>{{ report.average|money if report.average is not none else '—' }}</strong><small>{{ _('Prix finaux · taxes comprises') }}</small></article></div>
+<p class="report-accounting-note">{{ _('Prix finaux, taxes comprises · encaissements non suivis') }}<span>{{ _('Dates selon l’heure de l’atelier (Toronto).') }}</span></p>
+<section class="panel report-activity"><div class="section-heading"><h2>{{ _('Activité sur la période') }}</h2><div class="report-legend"><span><i class="report-dot arrivals"></i>{{ _('Réceptions') }}</span><span><i class="report-dot returns"></i>{{ _('Remises') }}</span></div></div>
+{% if report.arrivals or report.returned %}<div class="report-chart" aria-hidden="true"><div class="report-chart-scroll">{% for point in series %}<a class="report-chart-column" href="{{ point.url }}" tabindex="-1" title="{{ point.label }} · {{ _('Réceptions') }} : {{ point.arrivals }} · {{ _('Remises') }} : {{ point.returned }}"><div class="report-bars"><i class="arrivals" style="--bar-height:{{ point.arrival_height }}%"></i><i class="returns" style="--bar-height:{{ point.return_height }}%"></i></div><small>{{ point.date[8:10] if grouping=='day' else point.date[5:7] if grouping=='month' else point.date[:4] }}</small></a>{% endfor %}</div></div>
+{% else %}<div class="empty report-empty">{{ icon('chart') }}<p>{{ _('Aucune réception ni remise sur cette période.') }}</p></div>{% endif %}
+<details class="report-daily-detail"><summary>{{ _('Voir le détail par date') }}</summary><div class="report-table-scroll"><table class="report-table"><thead><tr><th>{{ _('Période') }}</th><th>{{ _('Réceptions') }}</th><th>{{ _('Remises') }}</th><th>{{ _('Montant à la remise') }}</th></tr></thead><tbody>{% for point in series %}<tr><th><a href="{{ point.url }}">{{ point.label }}</a></th><td>{{ point.arrivals }}</td><td>{{ point.returned }}</td><td>{{ point.amount|money }}</td></tr>{% endfor %}</tbody></table></div></details></section>
+{% if report.missing_prices %}<p class="report-data-note">{{ _('Des appareils remis n’ont pas de prix final : leur montant est exclu de la moyenne.') }}</p>{% endif %}
+{% if report.unknown_returns %}<p class="report-data-note">{{ _('Les anciens dossiers sans date de remise ne sont pas inclus dans les remises par période.') }}</p>{% endif %}
+<section class="panel report-records"><div class="section-heading"><h2>{{ _('Dossiers sur la période') }}<span class="count">{{ report.repairs|length }}</span></h2></div>
+{% for item in report.activity %}{% set r=item.repair %}<a class="report-record" href="{{ url_for('repairs.detail',repair_id=r.id) }}"><div><strong>#{{ '%04d'|format(r.id) }} · {{ r.brand }} {{ r.model }}</strong><span>{{ r.client }}</span><small>{% if item.arrived %}{{ _('Entrée') }} {{ item.entered }}{% endif %}{% if item.arrived and item.returned %} · {% endif %}{% if item.returned %}{{ _('Remise') }} {{ item.handed }}{% endif %}</small></div><div class="report-record-status">{{ badge(r.status) }}{% if r.final_price is not none and item.returned %}<strong>{{ r.final_price|money }}</strong>{% endif %}</div>{{ icon('chevron') }}</a>{% else %}<div class="empty compact">{{ _('Aucune réception ni remise sur cette période.') }}</div>{% endfor %}</section></div>
+{% endblock %}

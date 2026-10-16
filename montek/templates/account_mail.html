@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,icon,back_link %}
+{% block content %}
+{{ back_link(url_for('operations.preferences'),'Réglages') }}
+<div class="page-heading"><div><p class="eyebrow">{{ _('COMPTES') }}</p><h1>{{ _('Récupération par courriel') }}</h1><p class="subtitle">{{ _('Un lien personnel envoyé depuis le compte Gmail de l’atelier.') }}</p></div></div>
+{% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}
+<section class="panel mail-setup-panel">
+<div class="mail-status"><span class="account-state {{ 'is-active' if ready else '' }}">{{ _('Configuré') if ready else _('Non configuré') }}</span>
+{% if recovery.check_status=='verified' %}<span>{{ _('Connexion vérifiée') }} · {{ recovery.check_at|date_time }}</span>{% elif recovery.check_status=='authentication_failed' %}<span class="mail-failure">{{ _('Google a refusé la connexion. Vérifiez l’adresse Gmail et son mot de passe d’application.') }}</span>{% elif recovery.check_status=='connection_failed' %}<span class="mail-failure">{{ _('Impossible de joindre le serveur de courriel. Vérifiez la connexion et les paramètres SMTP.') }}</span>{% elif ready %}<span>{{ _('Enregistrez puis vérifiez la connexion avant de demander un lien.') }}</span>{% endif %}
+</div>
+{% if recovery.last_status=='failed' %}<p class="mail-failure mail-delivery-status">{{ _('Le dernier envoi a échoué. Vérifiez les paramètres Gmail.') }}{% if recovery.last_at %} · {{ recovery.last_at|date_time }}{% endif %}</p>{% elif recovery.last_status=='sent' %}<p class="mail-delivery-status">{{ _('Dernier courriel transmis.') }}{% if recovery.last_at %} · {{ recovery.last_at|date_time }}{% endif %}</p>{% endif %}
+{% if not ready %}<div class="mail-setup-needed"><strong>{{ _('À renseigner pour activer les liens') }}</strong><ul>{% for missing in recovery.missing %}<li>{{ _(missing) }}</li>{% endfor %}</ul></div>{% endif %}
+{% if recovery.missing_emails %}<p class="account-recovery-note">{{ _('Ajoutez un courriel aux comptes qui n’en ont pas encore pour permettre la récupération.') }} <a href="{{ url_for('auth.accounts') }}">{{ _('Équipe') }} →</a></p>{% endif %}
+{% if environment_override %}<p class="auth-note">{{ _('Les paramètres définis sur le serveur ont priorité sur ce formulaire.') }}</p>{% endif %}
+<form method="post" class="account-form mail-setup-form">{{ csrf() }}
+<div class="field"><label for="mail-username">1. {{ _('Adresse Gmail') }}</label><input id="mail-username" name="username" type="email" value="{{ mail.username }}" placeholder="atelier@gmail.com" maxlength="254" required autocomplete="off"><small>{{ _('Le compte Gmail qui enverra les liens.') }}</small></div>
+<div class="field"><label for="mail-password">2. {{ _('Mot de passe d’application Gmail') }}</label><input id="mail-password" name="password" type="password" maxlength="512" autocomplete="new-password" {{ '' if password_saved else 'required' }}><small>{{ _('Laissez vide pour conserver le mot de passe enregistré.') if password_saved else _('Activez la validation en deux étapes Google, puis créez un mot de passe d’application.') }} <a href="https://support.google.com/accounts/answer/185833?hl={{ ui_language }}" target="_blank" rel="noopener noreferrer">{{ _('Aide Google') }} ↗</a></small></div>
+<div class="field mail-url-field"><label for="mail-public-url">3. {{ _('Adresse HTTPS de Montek OS') }}</label><input id="mail-public-url" name="public_url" type="url" value="{{ mail.public_url }}" placeholder="{{ request.url_root.rstrip('/') if request.scheme=='https' else 'https://adresse-de-votre-atelier' }}" maxlength="500" required><small>{{ _('L’adresse que le destinataire pourra ouvrir depuis son courriel. Une adresse locale fonctionne seulement sur le réseau de l’atelier.') }}</small></div>
+<details class="mail-advanced"><summary>{{ _('Paramètres avancés') }}</summary><div class="account-form">
+<div class="field"><label for="mail-sender">{{ _('Adresse d’envoi') }}</label><input id="mail-sender" name="sender" type="email" value="{{ mail.sender }}" maxlength="254" autocomplete="off"><small>{{ _('Laissez vide pour utiliser l’adresse Gmail ci-dessus.') }}</small></div>
+<div class="field"><label for="mail-host">{{ _('Serveur SMTP') }}</label><input id="mail-host" name="host" value="{{ mail.host }}" maxlength="253" required></div>
+<div class="field"><label for="mail-port">{{ _('Port') }}</label><input id="mail-port" name="port" type="number" min="1" max="65535" value="{{ mail.port }}" required></div>
+<div class="field"><label for="mail-security">{{ _('Connexion sécurisée') }}</label><select id="mail-security" name="security"><option value="starttls" {{ 'selected' if mail.security=='starttls' else '' }}>STARTTLS · 587</option><option value="ssl" {{ 'selected' if mail.security=='ssl' else '' }}>SSL / TLS · 465</option></select></div>
+</div></details>
+<div class="account-form-action"><button class="button primary">{{ _('Enregistrer la configuration') }}</button></div>
+</form>
+<form class="mail-check-form" method="post" action="{{ url_for('auth.mail_check') }}">{{ csrf() }}<button class="button secondary" type="submit" {{ 'disabled' if not ready else '' }}>{{ icon('check') }}{{ _('Vérifier la connexion Gmail') }}</button><small>{{ _('Vérifie la connexion sécurisée sans envoyer de courriel.') }}</small></form>
+</section>
+{% endblock %}

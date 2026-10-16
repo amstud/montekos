@@ -1,0 +1,7 @@
+{% extends 'customer_base.html' %}{% from 'macros.html' import csrf %}{% from 'intake_fields.html' import signature,preview with context %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ _('Remise de votre appareil') }}</h1><p class="subtitle">{{ repair.client }} · {{ _('Dossier') }} #{{ '%04d'|format(repair.id) }}</p></div></div>
+<section class="panel"><h2>{{ repair.brand }} {{ repair.model }}</h2>{% if repair.final_price is not none %}<p class="handover-price">{{ repair.final_price|money }}</p><small>{{ _('Prix final · taxes comprises') }}</small>{% endif %}<p class="spaced">{{ _('Je confirme avoir récupéré mon appareil.') }}</p>
+{% if repair.exit_signature %}{{ preview(repair.exit_signature,'Signature de sortie',repair.exit_signed_at) }}<p class="signature-help">{{ _('Votre signature de sortie est enregistrée.') }}</p>{% else %}<form method="post" class="spaced">{{ csrf() }}{{ signature('signature','Signature de sortie',true) }}<button class="button primary spaced">{{ _('Signer la sortie') }} →</button></form>{% endif %}
+</section>
+{% endblock %}

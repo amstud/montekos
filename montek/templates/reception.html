@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,field,icon,back_link %}{% from 'intake_fields.html' import photo with context %}
+{% block content %}
+{{ back_link(url_for('repairs.index'),'Tous les appareils') }}
+<div class="page-heading"><div><h1>{{ _("Recevoir un appareil") }}</h1></div><span class="badge sky">{{ _("Nouvelle réception") }}</span></div>
+{% set data=form|default({}) %}{% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}
+<form class="reception-form" method="post" enctype="multipart/form-data">{{ csrf() }}
+<section class="panel"><div class="section-title"><span class="step-number lavender">01</span><div><h2>{{ _("Appareil") }}</h2></div></div>
+<fieldset class="device-picker"><legend class="sr-only">{{ _("Type d’appareil") }}</legend>{% for key,label,symbol in device_types %}
+<label class="device-option"><input type="radio" name="device_type" value="{{ key }}" required {{ 'checked' if key==data.device_type|default('laptop') else '' }}><span>{{ icon(symbol) }}<strong>{{ _(label) }}</strong>{{ icon('check') }}</span></label>{% endfor %}</fieldset>
+<div class="fields">
+<div class="field"><label for="brand">{{ _("Marque *") }}</label><input id="brand" name="brand" value="{{ data.brand|default('') }}" list="device-brands" required maxlength="300" placeholder="{{ _("Ex. Apple, Samsung, Dell…") }}"><datalist id="device-brands">{% for brand in ['Apple','Samsung','Dell','HP','Lenovo','Asus','Acer','Microsoft','Google','Huawei','Sony','Nintendo','MSI','LG','Autre'] %}<option value="{{ brand }}">{% endfor %}</datalist></div>
+<div class="field"><label for="model">{{ _("Modèle *") }}</label><input id="model" name="model" value="{{ data.model|default('') }}" required maxlength="300" data-device-model placeholder="{{ _("Ex. ThinkPad T14, MacBook Air M2…") }}"></div>
+<div class="field full"><label for="problem">{{ _("Problème rencontré *") }}</label><textarea id="problem" name="problem" required placeholder="{{ _("Que se passe-t-il ? Depuis quand ? Ex. Le portable ne charge plus depuis hier.") }}">{{ data.problem|default('') }}</textarea><div class="symptom-chips" aria-label="{{ _("Exemples de problèmes") }}">{% for symptom in ['Ne démarre pas','Ne charge pas','Lent / bloque','Écran / affichage','Surchauffe','Réseau'] %}<button type="button" class="chip" data-problem="{{ symptom }}">{{ _(symptom) }}</button>{% endfor %}</div></div>
+</div>
+<details class="optional-fields"><summary>{{ _("Numéro de série et accessoires") }} <span class="muted">{{ _("· facultatif") }}</span></summary><div class="fields spaced">{{ field('serial','Numéro de série',data.serial|default('')) }}{{ field('accessories','Accessoires déposés',data.accessories|default('')) }}{{ field('external_ref','N° du dossier dans votre logiciel',data.external_ref|default('')) }}</div></details>
+<div class="spaced">{{ photo(uid='reception-photo',required=true) }}</div>
+</section>
+<div class="split-grid reception-bottom"><section class="panel"><div class="section-title"><span class="step-number sky">02</span><div><h2>{{ _("Client") }}</h2></div></div>
+<div class="fields one-column"><div class="field"><label for="client_id">{{ _("Client existant") }}</label><select name="client_id" id="client_id" data-client-select><option value="">{{ _("Nouveau client") }}</option>{% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if c.id|string==data.client_id|default('') else '' }}>{{ c.name }} · {{ c.contact }}</option>{% endfor %}</select></div>
+<div data-new-client>{{ field('client','Nom du client *',data.client|default(''),required=true) }}{{ field('contact','Téléphone ou courriel',data.contact|default('')) }}</div></div></section>
+<section class="panel"><div class="section-title"><span class="step-number mint">03</span><div><h2>{{ _("Suivi") }}</h2></div></div><div class="fields one-column">{{ field('estimated_price','Estimation · CAD, taxes comprises',data.estimated_price|default(''),'number') }}{{ field('location','Emplacement',data.location|default('Réception'),required=true) }}{{ field('due','Date promise',data.due|default(default_due),'date',true) }}</div></section></div>
+<div class="form-actions reception-submit"><a class="button secondary" href="{{ url_for('repairs.index') }}">{{ _("Annuler") }}</a><button class="button primary">{{ _("Créer le dossier") }} {{ icon('arrow') }}</button></div>
+</form>{% endblock %}

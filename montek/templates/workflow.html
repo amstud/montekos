@@ -1,0 +1,10 @@
+{% from 'macros.html' import icon,csrf %}
+<section class="repair-actions" aria-label="{{ _('Actions du dossier') }}">
+<article class="action-tile tile-tech">
+<a href="{{ url_for('repairs.diagnosis',repair_id=repair.id) }}">{{ icon('diagnosis') }}<strong>{{ _('Diagnostic') }}</strong><small>{{ _('Enregistré') if repair.diagnostic_state=='completed' else _('Étape passée') if repair.diagnostic_state=='skipped' else _('À faire') }}</small></a>
+{% if repair.status not in ['Remis','Annulé'] %}<form method="post" action="{{ url_for('repairs.workflow',repair_id=repair.id) }}">{{ csrf() }}<input type="hidden" name="stage" value="diagnostic"><input type="hidden" name="action" value="{{ 'resume' if repair.diagnostic_state=='skipped' else 'skip' }}"><button class="tile-link">{{ _('Reprendre') if repair.diagnostic_state=='skipped' else _('Passer') }}</button></form>{% endif %}
+</article>
+<a class="action-tile tile-quote" href="#quote-editor">{{ icon('tools') }}<strong>{{ _('Devis') }}</strong><small>{{ _('Accord reçu') if repair.approved else _('Facultatif') }}</small></a>
+<a class="action-tile" href="{{ url_for('repairs.signatures',repair_id=repair.id) }}">{{ icon('check') }}<strong>{{ _('Signatures') }}</strong><small>{{ _('Sortie signée') if repair.exit_signature else _('Acceptation signée') if repair.acceptance_signature else _('À recueillir') }}</small></a>
+{% if repair.status not in ['Prêt','Remis'] %}<a class="action-tile" href="{{ url_for('repairs.messages',repair_id=repair.id) }}">{{ icon('message') }}<strong>{{ _('Message') }}</strong></a>{% endif %}
+</section>

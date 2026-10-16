@@ -1,0 +1,35 @@
+<main class="thermal-receipt" aria-label="{{ _('Reçu de prise en charge') }}" data-receipt-copy="{{ copy }}">
+<header class="receipt-shop"><h1>{{ config_shop.shop }}</h1><p>{{ _('Reçu de prise en charge') }}</p><strong>{{ _('Dossier') if repair else _('Fiche') }} #{{ '%04d'|format(repair.id if repair else intake.id) }}</strong></header>
+<section class="receipt-section" aria-labelledby="receipt-client-title{{ copy_suffix }}"><h2 id="receipt-client-title{{ copy_suffix }}">{{ _('Informations client') }}</h2><dl>
+{% if contact.first_name or contact.last_name %}<div><dt>{{ _('Prénom') }}</dt><dd>{{ contact.first_name or '—' }}</dd></div><div><dt>{{ _('Nom') }}</dt><dd>{{ contact.last_name or '—' }}</dd></div>{% else %}<div><dt>{{ _('Nom') }}</dt><dd>{{ contact.name }}</dd></div>{% endif %}
+{% if contact.phone %}<div><dt>{{ _('Téléphone') }}</dt><dd>{{ contact.phone }}</dd></div>{% endif %}
+{% if contact.email %}<div><dt>{{ _('Courriel') }}</dt><dd>{{ contact.email }}</dd></div>{% endif %}
+{% if contact.address %}<div><dt>{{ _('Adresse') }}</dt><dd>{{ contact.address }}</dd></div>{% endif %}
+{% if not contact.phone and not contact.email and device.contact %}<div><dt>{{ _('Coordonnées') }}</dt><dd>{{ device.contact }}</dd></div>{% endif %}
+</dl></section>
+<section class="receipt-section" aria-labelledby="receipt-device-title{{ copy_suffix }}"><h2 id="receipt-device-title{{ copy_suffix }}">{{ _('Appareil') }}</h2>
+{% if device.model or device.brand or device.problem or device.serial or device.accessories %}<dl>
+<div><dt>{{ _('Type d’appareil') }}</dt><dd>{{ _(device_labels.get(device.device_type,'Appareil')) }}</dd></div>
+<div><dt>{{ _('Marque') }}</dt><dd>{{ device.brand or '—' }}</dd></div><div><dt>{{ _('Modèle') }}</dt><dd>{{ device.model or '—' }}</dd></div>
+<div><dt>{{ _('Série / IMEI') }}</dt><dd>{{ device.serial or '—' }}</dd></div>
+{% if device.external_ref %}<div><dt>{{ _('Référence') }}</dt><dd>{{ device.external_ref }}</dd></div>{% endif %}
+</dl><h3>{{ _('Problème signalé') }}</h3><p class="receipt-text">{{ device.problem }}</p><h3>{{ _('Accessoires') }}</h3><p class="receipt-text">{{ device.accessories or _('Aucun') }}</p>
+{% else %}<p>{{ _('À compléter par l’atelier') }}</p>{% endif %}
+</section>
+<section class="receipt-section" aria-labelledby="receipt-dates-title{{ copy_suffix }}"><h2 id="receipt-dates-title{{ copy_suffix }}">{{ _('Prise en charge') }}</h2><dl>
+<div><dt>{{ _('Date d’entrée') }}</dt><dd>{{ received_at|date_time }}</dd></div>
+{% if repair %}<div><dt>{{ _('Date promise') }}</dt><dd>{{ device.due }}</dd></div>{% if device.location %}<div><dt>{{ _('Emplacement') }}</dt><dd>{{ device.location }}</dd></div>{% endif %}<div><dt>{{ _('Statut') }}</dt><dd>{{ _(device.status) }}</dd></div>{% if device.handed_over_at %}<div><dt>{{ _('Date de sortie') }}</dt><dd>{{ device.handed_over_at|date_time }}</dd></div>{% endif %}{% if device.final_price is not none %}<div class="receipt-price"><dt>{{ _('Prix final · taxes comprises') }}</dt><dd>{{ device.final_price|money }}</dd></div>{% endif %}{% endif %}
+</dl></section>
+<section class="receipt-section receipt-billing" aria-labelledby="receipt-billing-title{{ copy_suffix }}"><h2 id="receipt-billing-title{{ copy_suffix }}">{{ _('Estimation et paiements') }}</h2><dl>
+<div><dt>{{ _('Estimation · taxes comprises') }}</dt><dd>{{ estimated_total|money if estimated_total is not none else _('À établir') }}</dd></div>
+<div><dt>{{ _('Diagnostic') }}</dt><dd>{% if diagnostic_waived %}<s>{{ 3500|money }}</s> {{ diagnostic_fee|money }} · {{ _('Offert avec la réparation') }}{% else %}{{ diagnostic_fee|money }} · {{ _('Payé') if diagnostic_paid else _('Non payé') }}{% endif %}</dd></div>
+<div><dt>{{ _('Réparation') }}</dt><dd>{% if repair_amount is not none %}{{ repair_amount|money }} · {% endif %}{{ _('Payée') if repair_paid else _('Non payée') }}</dd></div>
+</dl>{% if estimated_total is not none %}<p class="receipt-consent">{{ _('Montant estimatif, à confirmer après diagnostic.') }}</p>{% endif %}</section>
+<section class="receipt-section receipt-signature" aria-labelledby="receipt-signature-title{{ copy_suffix }}"><h2 id="receipt-signature-title{{ copy_suffix }}">{{ _('Signature d’acceptation') }}</h2>
+{% if acceptance_signature %}<p class="receipt-consent">{% if intake and intake.policy_version %}{{ _('J’accepte le diagnostic de 35 $ et les quatre politiques du magasin.') }}{% else %}{{ _('J’accepte la prise en charge de mon appareil et confirme mes coordonnées.') }}{% endif %}</p><svg class="receipt-signature-drawing" viewBox="0 0 1000 300" role="img" aria-label="{{ _('Signature d’acceptation') }}">{% for path in acceptance_signature|signature_paths %}<path d="{{ path }}" fill="none" stroke="black" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>{% endfor %}</svg><p class="receipt-signed-date">{{ acceptance_signed_at|date_time }}</p>{% else %}<p>{{ _('Signature à recueillir') }}</p>{% endif %}
+</section>
+{% if repair and repair.status == 'Remis' %}<section class="receipt-section receipt-signature" aria-labelledby="receipt-exit-signature-title{{ copy_suffix }}"><h2 id="receipt-exit-signature-title{{ copy_suffix }}">{{ _('Signature de sortie') }}</h2>
+{% if exit_signature %}<p class="receipt-consent">{{ _('Je confirme avoir récupéré mon appareil.') }}</p><svg class="receipt-signature-drawing" viewBox="0 0 1000 300" role="img" aria-label="{{ _('Signature de sortie') }}">{% for path in exit_signature|signature_paths %}<path d="{{ path }}" fill="none" stroke="black" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>{% endfor %}</svg><p class="receipt-signed-date">{{ exit_signed_at|date_time }}</p>{% else %}<p>{{ _('Remise confirmée sans signature') if repair.handover_override else _('Signature non recueillie') }}</p>{% endif %}
+</section>{% endif %}
+{% if qr_svg %}<footer class="receipt-code"><div class="receipt-qr-code" role="img" aria-label="{{ _('QR du dossier') }}">{{ qr_svg }}</div><strong>MONTEK:DEVICE:{{ repair.id }}</strong></footer>{% endif %}
+</main>

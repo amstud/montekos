@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,icon,back_link,badge %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-detail.css',v='0.21') }}">
+<div class="price-edit-page">
+{{ back_link(url_for('repairs.detail',repair_id=repair.id),'Retour au dossier') }}
+<div class="page-heading"><div><p class="eyebrow">{{ _('Dossier') }} #{{ '%04d'|format(repair.id) }}</p><h1>{{ _('Modifier le prix final') }}</h1><p class="subtitle">{{ repair.brand }} {{ repair.model }} · {{ repair.client }}</p></div></div>
+<section class="panel price-edit-panel">
+{% if error %}<p class="notice error" role="alert">{{ _(error) }}</p>{% endif %}
+<div class="price-current"><span>{{ _('Prix actuel · taxes comprises') }}</span><strong>{{ repair.final_price|money if repair.final_price is not none else '—' }}</strong>{{ badge(repair.status) }}</div>
+{% if repair.status=='Prêt' %}
+<form method="post" action="{{ url_for('repairs.change_price',repair_id=repair.id) }}">{{ csrf() }}
+<input type="hidden" name="expected_status" value="{{ repair.status }}"><input type="hidden" name="expected_price" value="{{ repair.final_price if repair.final_price is not none else '' }}">
+<div class="field spaced"><label for="edited-final-price">{{ _('Nouveau prix · CAD, taxes comprises') }}</label><input id="edited-final-price" name="final_price" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="{{ price_form.get('final_price','%0.2f'|format(repair.final_price/100) if repair.final_price is not none else '') }}" required></div>
+<label class="check-row price-confirmation"><input type="checkbox" name="confirm_price" value="yes" required><span>{{ _('Je confirme la modification du prix de cet appareil prêt.') }}</span></label>
+{% if repair.exit_signature %}<p class="muted spaced">{{ _('La signature de sortie devra être renouvelée.') }}</p>{% endif %}
+<div class="form-actions"><a class="button secondary" href="{{ url_for('repairs.detail',repair_id=repair.id) }}">{{ _('Annuler') }}</a><button class="button primary">{{ icon('check') }}{{ _('Confirmer le nouveau prix') }}</button></div>
+</form>
+{% else %}<a class="button secondary spaced" href="{{ url_for('repairs.detail',repair_id=repair.id) }}">{{ _('Retour au dossier') }}</a>{% endif %}
+</section></div>
+{% endblock %}

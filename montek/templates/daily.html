@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,field,icon %}{% from 'daily_components.html' import daily_list,daily_assignment,daily_weekdays,daily_template %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ _('Aujourd’hui') }}</h1><p class="subtitle">{{ daily.date }} · <span data-daily-team-remaining>{{ daily.remaining }}</span> {{ _('à faire') }}</p></div><a class="button secondary" href="{{ url_for('people.tasks') }}">{{ _('Tâches') }}{{ icon('arrow') }}</a></div>
+<section class="panel daily-panel"><div class="section-heading"><h2>{{ _('Tâches quotidiennes de l’équipe') }}</h2><span class="badge mint"><span data-daily-team-done>{{ daily.done }}</span>/<span data-daily-team-total>{{ daily.total }}</span></span></div>{{ daily_list(daily) }}</section>
+{% if daily_management %}
+<details class="panel compact-details spaced daily-manage"><summary>{{ icon('plus') }}{{ _('Gérer les répétitions') }}</summary>
+<form method="post" action="{{ url_for('daily.create') }}" class="daily-create spaced">{{ csrf() }}<div class="fields">{{ field('title','Action à réaliser *','',required=true) }}{{ daily_assignment(daily_users) }}</div>{{ daily_weekdays() }}<button class="button primary">{{ icon('plus') }}{{ _('Ajouter une répétition') }}</button></form>
+{% for task in active_daily %}{{ daily_template(task,daily_users) }}{% endfor %}
+{% if archived_daily %}<details class="compact-details spaced"><summary>{{ _('Répétitions suspendues') }} · {{ archived_daily|length }}</summary>{% for task in archived_daily %}{{ daily_template(task,daily_users) }}{% endfor %}</details>{% endif %}
+</details>
+{% endif %}
+{% endblock %}

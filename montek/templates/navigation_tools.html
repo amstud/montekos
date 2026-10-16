@@ -1,0 +1,10 @@
+{% from 'macros.html' import icon %}
+{% macro tool_links(layout='cards') %}
+{% for endpoint,symbol,name,desc in [('inventory.stock','box','Stock & commandes','Pièces, seuils et réceptions'),('repairs.assessments','diagnosis','Diagnostics','Tests, conclusions et interventions'),('calendar.index','calendar','Calendrier des échéances','Appareils à échéance'),('repairs.qr','qr','QR codes','Retrouver et ranger un appareil'),('people.clients','users','Clients','Coordonnées et appareils'),('closing_notes.index','book','Notes de fermeture','Préparer le résumé de la journée'),('operations.preferences','settings','Réglages','Équipe, base de données et récupération par courriel'),('operations.reports','chart','Rapports','Comprendre l’activité de l’atelier')] %}
+{% if can(endpoint_permission(endpoint,'GET')) %}
+{% if layout=='drawer' %}
+<a class="drawer-tool{{ ' current' if request.endpoint==endpoint else '' }}{{ ' report-tool' if endpoint=='operations.reports' else '' }}{{ ' orders-tool' if endpoint=='inventory.stock' else '' }}" href="{{ url_for(endpoint) }}"{% if request.endpoint==endpoint %} aria-current="page"{% endif %}><span class="drawer-tool-icon">{{ icon(symbol) }}</span><span>{{ _(name) }}</span>{{ icon('chevron') }}</a>
+{% else %}
+<a class="tool-card" href="{{ url_for(endpoint) }}"><span class="tool-icon">{{ icon(symbol) }}</span><h2>{{ _(name) }}</h2><p>{{ _(desc) }}</p><span class="tool-arrow">{{ icon('arrow') }}</span></a>
+{% endif %}{% endif %}{% endfor %}
+{% endmacro %}

@@ -1,0 +1,37 @@
+{% macro icon(name) -%}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>{%- endmacro %}
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">{%- endmacro %}
+{% macro back_link(href,label='Retour') -%}
+<a class="back-link" href="{{ href }}">{{ icon('arrow') }}<span>{{ _(label) }}</span></a>
+{%- endmacro %}
+{% macro location_control(repair,choices,error='',value=None) -%}
+<details class="location-control" {{ 'open' if error else '' }}>
+<summary aria-label="{{ _('Modifier l’emplacement') }}"><svg class="icon location-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>{{ repair.location }}</span><small>{{ _('Modifier') }}</small></summary>
+<form method="post" action="{{ url_for('repairs.change_location',repair_id=repair.id) }}">{{ csrf() }}<input type="hidden" name="expected_location" value="{{ repair.location }}">
+<label for="quick-location">{{ _('Emplacement') }}</label><input id="quick-location" name="location" value="{{ value if value is not none else repair.location }}" list="repair-locations" required maxlength="300" autocomplete="off"><datalist id="repair-locations">{% for location in choices %}<option value="{{ location }}">{% endfor %}</datalist>
+{% if error %}<p class="location-error" role="alert">{{ _(error) }}</p>{% endif %}<button class="button primary small">{{ icon('check') }}{{ _('Enregistrer') }}</button></form>
+</details>
+{%- endmacro %}
+{% macro receipt_action(href) -%}
+<a class="button receipt-print-action no-print" href="{{ href }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a1 1 0 0 1-1 1h-3M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>{{ _('Imprimer le reçu') }}</span></a>
+{%- endmacro %}
+{% macro field(name,label,value='',type='text',required=false,step='0.01') -%}
+{% set uid=field_id(name) %}<div class="field"><label for="{{ uid }}">{{ _(label) }}</label><input id="{{ uid }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" {{ 'required' if required else '' }} {% if type=='number' %}min="0" step="{{ step }}"{% endif %}></div>
+{%- endmacro %}
+{% macro badge(status) -%}{% set key={'À diagnostiquer':'diagnosis','En réparation':'repair','En attente de pièces':'parts','Réparation terminée':'completed','Prêt':'ready','Remis':'handed-over','Annulé':'cancelled'}.get(status,'neutral') %}<span data-status="{{ status }}" class="badge status-{{ key }} {{ 'mint' if status in ['Prêt','Remis','Reçue'] else 'amber' if status=='En attente de pièces' else 'sky' if status=='En réparation' else 'lavender' }}"><i></i>{{ _(status) }}</span>{%- endmacro %}
+{% macro repair_row(r,today,editable=false,statuses=()) -%}
+{% set labels={'desktop':'Ordinateur fixe','laptop':'Portable','tablet':'Tablette','phone':'Téléphone','console':'Console','other':'Appareil'} %}
+{% set symbols={'desktop':'device','laptop':'laptop','tablet':'tablet','phone':'phone','console':'console','other':'device'} %}
+<div class="record-row {{ 'editable-record' if editable else '' }}" data-repair-status="{{ r.status }}"><a class="record-main" href="{{ url_for('repairs.detail',repair_id=r.id) }}">
+ <div class="device-mark type-{{ r.device_type }}">{{ icon(symbols.get(r.device_type,'device')) }}</div><div class="record-body"><strong>{{ r.brand }} {{ r.model }}</strong><span>{{ _(labels.get(r.device_type,'Appareil')) }} · {{ r.client }} · #{{ '%04d'|format(r.id) }}</span></div>
+ </a><div class="record-meta">{% if editable %}{{ status_control(r,statuses) }}{% else %}<div class="status-price">{{ badge(r.status) }}{% if r.status in ['Prêt','Remis'] %}<strong class="ready-price">{{ r.final_price|money if r.final_price is not none else _('Prix à renseigner') }}</strong>{% endif %}</div>{% endif %}<small class="{{ 'danger-text' if r.due<today and r.status not in ['Prêt','Remis','Annulé'] else '' }}">{{ _('En retard')+' · ' if r.due<today and r.status not in ['Prêt','Remis','Annulé'] else '' }}{{ r.due }}</small></div>
+</div>
+{%- endmacro %}
+{% macro status_control(r,statuses) -%}
+{% set uid=field_id('quick-status') %}{% set key={'À diagnostiquer':'diagnosis','En réparation':'repair','En attente de pièces':'parts','Réparation terminée':'completed','Prêt':'ready','Remis':'handed-over','Annulé':'cancelled'}.get(r.status,'neutral') %}<div class="status-price"><form class="status-control" method="post" action="{{ url_for('repairs.change_status',repair_id=r.id) }}" data-status-form data-status="{{ r.status }}">{{ csrf() }}<input type="hidden" name="expected_status" value="{{ r.status }}"><input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}">
+<label class="sr-only" for="{{ uid }}">{{ _('Statut du dossier') }} #{{ '%04d'|format(r.id) }}</label><select id="{{ uid }}" name="status" data-quick-status data-status="{{ key }}" aria-label="{{ _('Statut du dossier') }} #{{ '%04d'|format(r.id) }}">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s==r.status else '' }}>{{ _(s) }}</option>{% endfor %}</select><button class="button secondary small" data-status-save>OK</button></form>{% if r.status in ['Prêt','Remis'] %}<strong class="ready-price">{{ r.final_price|money if r.final_price is not none else _('Prix à renseigner') }}</strong>{% endif %}</div>
+{%- endmacro %}
+{% macro repair_select(repairs,selected=None,optional=false) -%}
+{% set uid=field_id("repair_id") %}<div class="field"><label for="{{ uid }}">{{ _('Dossier') }} {{ _('(facultatif)') if optional else '' }}</label>
+<div class="qr-select-control"><select id="{{ uid }}" name="repair_id" data-repair-select data-summary-base="{{ url_for('repairs.index') }}" {{ '' if optional else 'required' }}><option value="">{{ _('Choisir un appareil') }}</option>
+{% for r in repairs %}<option value="{{ r.id }}" {{ 'selected' if r.id==selected else '' }}>#{{ '%04d'|format(r.id) }} · {{ r.brand }} {{ r.model }} · {{ r.client }}</option>{% endfor %}</select><button type="button" class="button secondary qr-select-trigger" data-qr-select-for="{{ uid }}" aria-label="{{ _('Scanner le QR d’un dossier') }}" hidden>{{ icon('qr') }}<span>{{ _('Scanner') }}</span></button></div><div class="qr-selection-preview" data-qr-preview-for="{{ uid }}" role="status" aria-live="polite" hidden></div></div>
+{%- endmacro %}

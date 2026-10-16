@@ -1,0 +1,61 @@
+:root{--receipt-paper-width:80mm;--receipt-inset:4mm;color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:#111;background:#edf0f4}
+:root[data-paper="58"]{--receipt-paper-width:58mm}
+:root[data-paper="56"]{--receipt-paper-width:56mm}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px 40px}
+.receipt-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;max-width:760px;margin:0 auto 14px;padding:16px 18px;background:#fff;border:1px solid #dfe3ec;border-radius:18px;font-size:14px;box-shadow:0 4px 20px #26354e08}
+.receipt-navigation{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.receipt-back{color:#354158;text-decoration:none;font-weight:600;white-space:nowrap}
+.receipt-workshop-return{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 12px;border:1px solid #d3d8e2;border-radius:10px;color:#354158;background:#f6f7fa;text-decoration:none;font-weight:600}
+.receipt-workshop-return svg{width:18px;height:18px;flex:none}
+.receipt-workshop-return:hover{background:#edf0f6;border-color:#aeb8cb}
+.receipt-print-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex:1}
+.receipt-print-controls label{color:#535c6c;font-size:12px}
+.receipt-print-controls select,.receipt-print-button{font:inherit;border-radius:10px;border:1px solid #d3d8e2;min-height:42px;padding:9px 12px;background:white;color:#222}
+.receipt-print-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;min-width:220px;padding:14px 24px;background:#c54b13;border-color:#c54b13;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.receipt-print-button svg{width:22px;height:22px;flex:none}
+.receipt-print-button:hover{background:#a63b0c}
+.receipt-print-button:focus-visible,.receipt-print-controls select:focus-visible,.receipt-back:focus-visible,.receipt-workshop-return:focus-visible{outline:3px solid #ed9d70;outline-offset:3px}
+.receipt-print-note{font-size:12px;line-height:1.5;color:#626b79;max-width:560px;text-align:center;margin:0 auto 22px}
+.thermal-receipt{width:var(--receipt-paper-width);max-width:100%;padding:5mm var(--receipt-inset);margin:0 auto;background:white;box-shadow:0 8px 30px #26354e15;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.thermal-receipt[data-receipt-copy]:not([data-receipt-copy="1"]){display:none}
+.receipt-shop{text-align:center;padding-bottom:4mm}
+.receipt-shop h1{font-size:17px;line-height:1.15;margin:0 0 2mm;text-transform:uppercase;letter-spacing:.3px}
+.receipt-shop p{margin:0 0 2mm}
+.receipt-shop>strong{font-size:15px}
+.receipt-section{border-top:1px dashed #333;padding-top:3mm;margin-top:3mm}
+.receipt-section h2{font-size:11px;font-weight:700;text-transform:uppercase;margin:0 0 2mm}
+.receipt-section h3{font-size:11px;font-weight:700;margin:3mm 0 1mm}
+.receipt-section dl{margin:0}
+.receipt-section dl>div{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:2mm;margin:0 0 1mm}
+.receipt-section dt{margin:0;color:#222}
+.receipt-section dd{margin:0;font-weight:600;min-width:0}
+.receipt-text{white-space:pre-wrap;margin:0}
+.receipt-price{padding-top:2mm;border-top:1px solid #555;margin-top:2mm!important}
+.receipt-signature-drawing{display:block;width:100%;height:auto;max-height:20mm;background:#fff}
+.receipt-consent{margin:0 0 2mm;font-size:10px;line-height:1.4}
+.receipt-signed-date{margin:1mm 0 0;text-align:center;font-size:10px}
+.receipt-code{border-top:1px dashed #333;padding-top:3mm;margin-top:3mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.receipt-qr-code{width:30mm;height:30mm;margin:0 auto 1mm;background:white}
+.receipt-qr-code svg{display:block;width:100%;height:100%}
+.receipt-code>strong{display:block;font-size:10px;letter-spacing:.1px}
+.receipt-code>p{font-size:10px;margin:2mm 0 0}
+:root:is([data-paper="58"],[data-paper="56"]) .thermal-receipt{font-size:10px}
+:root:is([data-paper="58"],[data-paper="56"]) .receipt-section h2,:root:is([data-paper="58"],[data-paper="56"]) .receipt-section h3{font-size:10px}
+:root:is([data-paper="58"],[data-paper="56"]) .receipt-shop h1{font-size:15px}
+:root:is([data-paper="58"],[data-paper="56"]) .receipt-section dl>div{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:1.5mm}
+:root:is([data-paper="58"],[data-paper="56"]) .receipt-qr-code{width:27mm;height:27mm}
+@media(max-width:560px){body{padding:16px 10px 30px}.receipt-toolbar{align-items:flex-start;flex-direction:column;gap:14px;padding:16px}.receipt-print-controls{width:100%;gap:8px;justify-content:flex-start}.receipt-print-button{order:-1;width:100%;min-width:0}.receipt-print-controls select{font-size:14px}}
+/* The driver owns the roll dimensions. Keep the page flexible, then reserve
+   equal insets inside the receipt instead of pinning the document to one edge. */
+@page{size:auto;margin:0}
+@media print{
+ :root{background:#fff}
+ html,body{width:auto;max-width:none;margin:0;padding:0;background:white;color:#000}
+ .receipt-toolbar,.receipt-print-note,noscript{display:none!important}
+ .thermal-receipt{width:var(--receipt-paper-width);max-width:100%;margin:0 auto;padding:3mm var(--receipt-inset);box-shadow:none;border:none;color:#000}
+ .thermal-receipt[data-receipt-copy]{display:block}
+ .thermal-receipt[data-receipt-copy]:not([data-receipt-copy="1"]){break-before:page;page-break-before:always}
+ .receipt-section h2,.receipt-section h3{break-after:avoid;page-break-after:avoid}
+ .receipt-section dl>div,.receipt-signature{break-inside:avoid;page-break-inside:avoid}
+}

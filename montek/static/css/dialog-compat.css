@@ -1,0 +1,10 @@
+/* Unknown dialog elements are inline content in older Safari; always hide closed ones. */
+dialog:not([open]){display:none!important}
+.dialog-compat-backdrop{position:fixed;top:var(--dialog-viewport-top,0px);left:var(--dialog-viewport-left,0px);width:var(--dialog-viewport-width,100vw);height:var(--dialog-viewport-height,100vh);z-index:10000;background:#03071288;touch-action:none}
+body.dialog-fallback-open{overflow:hidden}
+body.dialog-fallback-open > [aria-hidden="true"]:not(.dialog-compat-backdrop){pointer-events:none}
+dialog[data-dialog-fallback][open]{position:fixed!important;z-index:10001!important;box-sizing:border-box;animation:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--panel,#fff);color:var(--text,#222);max-height:calc(var(--dialog-viewport-height,100vh) - 32px)!important}
+dialog[data-dialog-fallback][open]:not(.tools-drawer):not(.sales-cart-drawer){display:block;inset:auto!important;top:var(--dialog-viewport-center-top,50%)!important;left:var(--dialog-viewport-center-left,50%)!important;margin:0!important;transform:translate(-50%,-50%)!important;max-width:calc(var(--dialog-viewport-width,100vw) - 32px)!important;overflow:auto!important}
+dialog[data-dialog-fallback].tools-drawer[open]{inset:auto!important;top:var(--dialog-viewport-top,0px)!important;left:var(--dialog-viewport-left,0px)!important;width:380px;max-width:calc(var(--dialog-viewport-width,100vw) - 24px)!important;height:var(--dialog-viewport-height,100vh)!important;max-height:var(--dialog-viewport-height,100vh)!important;margin:0!important}
+dialog[data-dialog-fallback].sales-cart-drawer[open]{inset:auto!important;top:var(--dialog-viewport-top,0px)!important;right:var(--dialog-viewport-right,0px)!important;width:var(--dialog-viewport-width,100vw)!important;max-width:480px!important;height:var(--dialog-viewport-height,100vh)!important;max-height:var(--dialog-viewport-height,100vh)!important;margin:0!important;transform:none!important}
+@media print{.dialog-compat-backdrop,dialog[data-dialog-fallback]{display:none!important}}

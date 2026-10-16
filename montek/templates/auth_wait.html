@@ -1,0 +1,5 @@
+{% extends 'auth_base.html' %}{% block content %}
+<p class="eyebrow">{{ _('PREMIER DÉMARRAGE') }}</p><h1>{{ _('Configurer l’atelier sur l’ordinateur') }}</h1>
+<p class="subtitle">{{ _('Ouvrez Montek sur l’ordinateur qui lance l’application pour créer le premier administrateur. Vous pourrez ensuite vous connecter ici.') }}</p>
+<a class="button primary full-button" href="{{ url_for('auth.login') }}">{{ _('Réessayer') }}</a>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% from 'macros.html' import csrf,icon,field %}
+{% set daily_days=[(0,'Lundi','Lun'),(1,'Mardi','Mar'),(2,'Mercredi','Mer'),(3,'Jeudi','Jeu'),(4,'Vendredi','Ven'),(5,'Samedi','Sam'),(6,'Dimanche','Dim')] %}
+{% macro daily_list(summary,compact=false) -%}
+<div class="daily-list {{ 'daily-list-compact' if compact else '' }}" data-daily-list>
+{% for task in summary['items'] %}
+<article class="daily-item {{ 'is-done' if task.done else '' }}" data-daily-item="{{ task.id }}">
+<form method="post" action="{{ url_for('daily.check',template_id=task.id) }}" data-daily-check data-daily-id="{{ task.id }}">
+{{ csrf() }}<input type="hidden" name="work_date" value="{{ summary.date }}"><input type="hidden" name="done" value="{{ '0' if task.done else '1' }}">
+<button type="submit" class="daily-checkbox" role="checkbox" aria-checked="{{ 'true' if task.done else 'false' }}" aria-label="{{ _('Rouvrir') if task.done else _('Terminer') }} : {{ task.title }}" data-daily-box data-title="{{ task.title }}" {{ 'disabled' if task.can_work is defined and not task.can_work else '' }}>{{ icon('check') }}</button>
+</form>
+<div class="daily-item-content"><strong>{{ task.title }}</strong><small>{{ task.assigned_name or _('Équipe') }}<span data-daily-status {{ 'hidden' if not task.done else '' }}> · {{ _('Terminée') }}</span></small></div>
+</article>
+{% else %}<p class="daily-empty">{{ _('Aucune tâche quotidienne.') }}</p>{% endfor %}
+<p class="daily-message" data-daily-message role="status" aria-live="polite" hidden></p>
+</div>
+{%- endmacro %}
+
+{% macro daily_menu(summary) -%}
+<details class="daily-menu" data-daily-menu>
+<summary class="daily-menu-trigger" aria-label="{{ _('Liste quotidienne') }}">{{ icon('check') }}<span class="daily-menu-label">{{ _('Aujourd’hui') }}</span><span class="daily-count" data-daily-remaining>{{ summary.remaining }}</span></summary>
+<div class="daily-popover"><div class="daily-popover-heading"><strong>{{ _('Aujourd’hui') }}</strong><span><span data-daily-done>{{ summary.done }}</span>/<span data-daily-total>{{ summary.total }}</span></span></div>
+{{ daily_list(summary,true) }}<a class="daily-open-link" href="{{ url_for('daily.index') }}">{{ _('Ouvrir la liste') }}{{ icon('arrow') }}</a></div>
+</details>
+{%- endmacro %}
+
+{% macro daily_assignment(users,selected=None,field='assigned_user_ids') -%}
+{% set selected_ids=selected if selected is iterable and selected is not string else [selected] if selected else [] %}
+<fieldset class="field assignee-field"><legend>{{ _('Attribuée à') }}</legend><input type="hidden" name="{{ field }}_configured" value="1"><div class="assignee-options">{% for member in users %}{% set uid=field_id('assignee') %}<label class="assignee-option" for="{{ uid }}"><input type="checkbox" name="{{ field }}" id="{{ uid }}" value="{{ member.id }}" {{ 'checked' if member.id in selected_ids else '' }}><span>{{ member.name }}</span></label>{% endfor %}</div><small>{{ _('Sélectionnez une ou plusieurs personnes. Sans sélection : non attribuée.') }}</small></fieldset>
+{%- endmacro %}
+
+{% macro daily_weekdays(mask=127) -%}
+<fieldset class="daily-weekdays"><legend>{{ _('Répéter les jours') }}</legend><input type="hidden" name="weekdays_configured" value="1"><div class="daily-day-options">{% for index,name,short in daily_days %}{% set uid=field_id('daily-day') %}<label class="daily-day-choice" for="{{ uid }}"><input type="checkbox" id="{{ uid }}" name="weekdays" value="{{ index }}" {{ 'checked' if (mask // (2 ** index)) % 2 else '' }}><span aria-hidden="true">{{ _(short) }}</span><span class="daily-day-full">{{ _(name) }}</span></label>{% endfor %}</div></fieldset>
+{%- endmacro %}
+
+{% macro daily_schedule(mask) -%}
+{% if mask==127 %}{{ _('Tous les jours') }}{% else %}{% set selected=namespace(days=[]) %}{% for index,name,short in daily_days %}{% if (mask // (2 ** index)) % 2 %}{% set selected.days=selected.days+[_(short)] %}{% endif %}{% endfor %}{{ selected.days|join(' · ') }}{% endif %}
+{%- endmacro %}
+
+{% macro daily_template(task,users) -%}
+<details class="compact-details daily-template spaced"><summary><span class="daily-template-heading">{{ task.title }}<small>{{ daily_schedule(task.weekday_mask) }}</small></span><small>{{ task.assigned_name or _('Équipe') }}</small></summary>
+<form class="spaced" method="post" action="{{ url_for('daily.edit',template_id=task.id) }}">{{ csrf() }}<div class="fields">{{ field('title','Titre',task.title,required=true) }}{{ daily_assignment(users,task.assigned_ids) }}</div>{{ daily_weekdays(task.weekday_mask) }}<button class="button secondary small">{{ _('Enregistrer') }}</button></form>
+<form class="spaced" method="post" action="{{ url_for('daily.archive',template_id=task.id) }}">{{ csrf() }}<input type="hidden" name="active" value="{{ '0' if task.active else '1' }}"><button class="button secondary small">{{ _('Suspendre la répétition') if task.active else _('Réactiver') }}</button></form>
+</details>
+{%- endmacro %}

@@ -1,0 +1,28 @@
+{% if repair.status=='Prêt' or pickup_contacts or pickup_error|default('') %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/pickup.css',v='0.15') }}">
+<script defer src="{{ url_for('static',filename='js/pickup.js',v='0.15') }}"></script>
+<section class="panel pickup-followup" id="pickup-followup" aria-labelledby="pickup-heading">
+  <div class="pickup-heading"><div><p class="eyebrow">{{ _('Récupération') }}</p><h2 id="pickup-heading">{{ _('Suivi client') }}</h2></div>{% if repair.status=='Prêt' %}<span class="badge {{ 'mint' if pickup_summary.notified else 'amber' }}">{{ _('Client prévenu') if pickup_summary.notified else _('À prévenir') }}</span>{% endif %}</div>
+  {% if pickup_error|default('') %}<p class="pickup-error" role="alert">{{ _(pickup_error) }}</p>{% endif %}
+  {% if repair.status in ('Prêt','Remis') %}<div class="pickup-overview"><div><small>{{ _('Dernier appel') }}</small>{% if pickup_summary.last_call %}<strong>{{ _(pickup_summary.last_call.description) }}</strong><span>{{ pickup_summary.last_call.display_at|date_time }} · {{ pickup_summary.last_call.created_by }}</span>{% else %}<strong>{{ _('Aucun appel enregistré') }}</strong>{% endif %}</div><div><small>{{ _('Passage annoncé') }}</small><strong>{{ pickup_summary.promised_at|date_time if pickup_summary.promised_at else _('À convenir') }}</strong></div></div>{% endif %}
+  {% if repair.status=='Prêt' %}
+  <div class="pickup-actions"><a class="button primary" href="{{ url_for('repairs.messages',repair_id=repair.id,kind='pret') }}">{{ icon('message') }}{{ _('Préparer le message') }}</a><a class="button secondary" href="#pickup-contact-editor" data-pickup-open>{{ _('Noter un appel / un message') }}</a></div>
+  {% set form=pickup_form|default({}) %}{% set selected_kind=form.get('kind',request.args.get('pickup_kind','call_out')) %}
+  <details class="compact-details pickup-editor" id="pickup-contact-editor" {{ 'open' if pickup_error|default('') else '' }}>
+    <summary>{{ _('Enregistrer un échange') }}</summary>
+    <form method="post" action="{{ url_for('repairs.pickup_contact',repair_id=repair.id) }}" data-pickup-form>
+      {{ csrf() }}<div class="fields">
+      <div class="field"><label for="pickup-kind">{{ _('Échange') }}</label><select name="kind" id="pickup-kind" data-pickup-kind>{% for key,label in [('call_out','Appel effectué'),('call_in','Appel reçu'),('message','Message envoyé'),('plan','Passage prévu')] %}<option value="{{ key }}" {{ 'selected' if selected_kind==key else '' }}>{{ _(label) }}</option>{% endfor %}</select></div>
+      <div class="field" data-pickup-outcome><label for="pickup-outcome">{{ _('Résultat de l’appel') }}</label><select name="outcome" id="pickup-outcome"><option value="answered" {{ 'selected' if form.get('outcome','answered')=='answered' else '' }}>{{ _('Client joint') }}</option><option value="unanswered" {{ 'selected' if form.get('outcome')=='unanswered' else '' }}>{{ _('Sans réponse') }}</option></select></div>
+      <div class="field" data-pickup-channel><label for="pickup-channel">{{ _('Canal') }}</label><select name="channel" id="pickup-channel">{% for key,label in [('sms','SMS'),('email','E-mail'),('other','Autre')] %}<option value="{{ key }}" {{ 'selected' if form.get('channel','sms')==key else '' }}>{{ _(label) }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="pickup-contact-at">{{ _('Date de l’échange') }} <small>{{ _('Facultatif') }}</small></label><input type="datetime-local" id="pickup-contact-at" name="contact_at" value="{{ form.get('contact_at','') }}"></div>
+      <div class="field"><label for="pickup-promised-at">{{ _('Passage annoncé') }} <small>{{ _('Facultatif') }}</small></label><input type="datetime-local" id="pickup-promised-at" name="promised_at" value="{{ form.get('promised_at','') }}"></div>
+      <div class="field full"><label for="pickup-notes">{{ _('Note') }} <small>{{ _('Facultatif') }}</small></label><textarea name="notes" id="pickup-notes" rows="2" maxlength="2000">{{ form.get('notes','') }}</textarea></div>
+      {% if pickup_summary.promised_at %}<label class="pickup-clear field full"><input type="checkbox" name="clear_promise" value="yes" {{ 'checked' if form.get('clear_promise')=='yes' else '' }}>{{ _('Annuler le passage prévu') }}</label>{% endif %}
+      </div><p class="muted pickup-manual" data-pickup-manual>{{ _('Enregistrez cet échange après avoir contacté le client.') }}</p><button class="button primary small">{{ icon('check') }}{{ _('Enregistrer le suivi') }}</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if pickup_contacts %}<details class="compact-details pickup-history"><summary>{{ _('Historique des échanges') }} <span class="count">{{ pickup_contacts|length }}</span></summary><ol>{% for contact in pickup_contacts %}<li><div><strong>{{ _(contact.description) }}</strong><small>{{ contact.display_at|date_time }} · {{ contact.created_by }}</small></div>{% if contact.notes %}<p class="preserve-lines">{{ contact.notes }}</p>{% endif %}{% if contact.promise_updated %}<p class="pickup-promise-note">{{ _('Passage annoncé') }} : {{ contact.display_promised|date_time if contact.display_promised else _('Annulé') }}</p>{% endif %}</li>{% endfor %}</ol></details>{% endif %}
+</section>
+{% endif %}

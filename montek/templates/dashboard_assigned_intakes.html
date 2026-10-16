@@ -1,0 +1,4 @@
+{% from 'macros.html' import icon %}
+{% if assigned_intakes %}<section class="panel dashboard-intakes"><div class="section-heading"><h2>{{ _('Mes fiches client') }}</h2><span class="badge amber">{{ assigned_intakes|length }}</span></div>
+{% for intake in assigned_intakes %}<a class="action-row intake-assigned-link" href="{{ url_for('intake.assigned',intake_id=intake.id) }}"><span class="stat-icon peach">{{ icon('users') }}</span><div class="record-body"><strong>{{ intake.first_name }} {{ intake.last_name }}</strong><span>{{ intake.brand }} {{ intake.model }}</span><small>{{ _('À vérifier') if intake.repair_id else _('À compléter par l’atelier') }} · {{ intake.received_at|date_time }}</small></div>{{ icon('arrow') }}</a>{% endfor %}
+</section>{% endif %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf %}{% from 'intake_fields.html' import personal,device,signature,preview,photo with context %}
+{% from 'macros.html' import back_link %}{% block content %}
+{{ back_link(url_for('intake.index'),'Fiches client') }}<div class="page-heading"><div><h1>{{ _('Compléter la fiche') }}</h1><p class="subtitle">{{ intake.first_name }} {{ intake.last_name }} · {{ intake.received_at|date_time }}</p></div></div>
+{% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}
+{% from 'intake_assignment.html' import assignment with context %}<section class="panel">{{ assignment(intake,team) }}</section>
+<form method="post" enctype="multipart/form-data" class="intake-form">{{ csrf() }}
+<section class="panel"><h2>{{ _('Coordonnées du client') }}</h2><div class="spaced">{{ personal(intake,true) }}</div></section>
+<section class="panel"><h2>{{ _('Appareil et suivi') }}</h2><div class="spaced">{{ device(form|default(intake),true,true) }}</div></section>
+{% set current_photo=draft_photo or intake.photo %}<section class="panel">{{ photo(url_for('repairs.photo_file',filename=current_photo,preview=1) if current_photo else '',required=not current_photo,label='Photo de l’appareil · obligatoire') }}</section>
+<section class="panel">{% if intake.acceptance_signature %}{{ preview(intake.acceptance_signature,'Signature d’acceptation',intake.acceptance_signed_at|default('')) }}{% else %}{{ signature('acceptance_signature','Signature d’acceptation',true) }}<p class="signature-help">{{ _('Je confirme les informations de cette fiche pour la prise en charge de mon appareil.') }}</p>{% endif %}</section>
+<div class="form-actions"><a class="button secondary" href="{{ url_for('intake.index') }}">{{ _('Retour') }}</a><button class="button primary">{{ _('Créer le dossier et son QR') }} →</button></div>
+</form>
+{% endblock %}

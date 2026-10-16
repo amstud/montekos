@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,icon,field %}{% from 'intake_fields.html' import photo %}
+{% from 'price_fields.html' import tax_breakdown,tax_preview %}
+{% block content %}
+{% set manage_catalog = can is not defined or can('catalog.manage') %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/price-scan.css',v='0.16') }}">
+<script defer src="{{ url_for('static',filename='js/price-scan.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/price-taxes.js',v='0.9') }}"></script>
+<div class="page-heading"><div><p class="eyebrow">{{ _('ACCESSOIRES') }}</p><h1>{{ _('Catalogue des prix') }}</h1><p class="muted">{{ _('Définissez les produits et les prix utilisés par Scan prix.') }}</p></div><a class="button secondary" href="{{ url_for('price_scan.scan') }}">{{ icon('image') }}{{ _('Scan prix') }}</a></div>
+{% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}
+{% if manage_catalog %}<details id="photo-recognition" class="panel price-vision-panel" {% if vision.state in ('downloading','indexing','error') %}open{% endif %} data-price-vision data-status-url="{{ url_for('price_scan.vision_status') }}" data-state="{{ vision.state }}" data-ready-label="{{ _('Reconnaissance avancée prête.') }}" data-error-label="{{ _('Connexion interrompue. Réessayez.') }}">
+<summary>{{ _('Reconnaissance photo') }} <span class="price-vision-state" data-vision-state>{{ _('Prête') if vision.available else _('En préparation') if vision.state in ('downloading','indexing') else _('À installer') }}</span></summary>
+<p class="muted spaced">{{ _('Reconnaissance des formes et des objets, même avec un fond différent. Les photos sont analysées sur le PC de l’atelier.') }}</p>
+<p class="price-vision-message" data-vision-message role="status">{{ _(vision.message) if vision.message else _('Installez le modèle une fois · téléchargement de 89 Mo.') if not vision.available else _('Ajoutez plusieurs angles de chaque variante pour de meilleurs résultats.') }}</p>
+<progress data-vision-progress max="100" value="{{ vision.percent }}" {% if vision.state not in ('downloading','indexing') %}hidden{% endif %}></progress>
+<form method="post" action="{{ url_for('price_scan.vision_install') }}" data-vision-install {{ 'hidden' if vision.available else '' }}>{{ csrf() }}<button class="button primary" type="submit" data-install-label="{{ _('Installer la reconnaissance avancée') }}" data-working-label="{{ _('Préparation en cours…') }}" {% if vision.state in ('downloading','indexing') %}disabled{% endif %}>{{ _('Préparation en cours…') if vision.state in ('downloading','indexing') else _('Installer la reconnaissance avancée') }}</button></form>
+</details>{% endif %}
+<div class="price-catalog-layout{{ ' read-only' if not manage_catalog else '' }}">
+<section class="panel"><div class="section-heading"><h2>{{ _('Produits') }}</h2><span class="count-chip">{{ products|length }}</span></div>
+{% for p in products %}<article class="price-catalog-product"><div class="section-heading"><div><h3>{{ p.name }}</h3><p class="muted">{{ p.category }}{% if p.sku %} · {{ p.sku }}{% endif %}</p></div><span class="price-product-amount"><strong class="price-product-value">{{ p.pricing.total|money }}</strong><small>{{ _('Taxes comprises') }}</small></span></div>
+{{ tax_breakdown(p.pricing) }}
+{% if p.photo_count %}<div class="price-reference-grid">{% for r in references if r.product_id==p.id %}<figure><img decoding="async" src="{{ url_for('price_scan.photo',photo_id=r.id,preview=1) }}" alt="{{ p.name }}" loading="lazy">{% if manage_catalog %}<form method="post" action="{{ url_for('price_scan.remove_photo',product_id=p.id,photo_id=r.id) }}">{{ csrf() }}<button class="text-button danger-text" type="submit" aria-label="{{ _('Retirer cette photo de référence') }}">{{ _('Retirer') }}</button></form>{% endif %}</figure>{% endfor %}</div>{% endif %}
+{% if manage_catalog %}<details><summary>{{ _('Modifier le produit') }}</summary><form method="post" action="{{ url_for('price_scan.edit',product_id=p.id) }}" enctype="multipart/form-data" data-price-tax-form data-tax-tps="{{ tax_rates.tps }}" data-tax-tvq="{{ tax_rates.tvq }}">{{ csrf() }}<div class="fields spaced">{{ field('name','Nom du produit',p.name,required=true) }}{{ field('category','Catégorie',p.category) }}{{ field('sku','Référence / variante',p.sku) }}{{ field('price','Prix de vente CAD · hors taxes','%.2f'|format(p.price/100),'number',true) }}</div>
+{{ tax_preview(tax_rates) }}
+{{ photo(uid='references-'+p.id|string,name='photos',multiple=true,label='Photos de référence (facultatif)',alt='Photo du produit') }}<button class="button secondary">{{ _('Enregistrer') }}</button></form>
+<form method="post" action="{{ url_for('price_scan.remove',product_id=p.id) }}" class="spaced">{{ csrf() }}<button class="text-button danger-text">{{ _('Retirer ce produit') }}</button></form></details>{% endif %}</article>
+{% else %}<p class="empty">{{ _('Votre catalogue est vide.') }}</p>{% endfor %}
+</section>
+{% if manage_catalog %}<form id="add-product" class="panel price-add-product" method="post" enctype="multipart/form-data" data-price-tax-form data-tax-tps="{{ tax_rates.tps }}" data-tax-tvq="{{ tax_rates.tvq }}">{{ csrf() }}<h2>{{ _('Ajouter un produit') }}</h2><div class="fields spaced">{{ field('name','Nom du produit',(form|default({})).get('name',''),required=true) }}{{ field('category','Catégorie',(form|default({})).get('category','')) }}{{ field('sku','Référence / variante',(form|default({})).get('sku','')) }}{{ field('price','Prix de vente CAD · hors taxes',(form|default({})).get('price',''),'number',true) }}</div>
+<p class="muted price-tax-note">{{ _('Les prix du catalogue sont hors taxes. Les taxes configurées s’ajoutent au total.') }}</p>
+{{ tax_preview(tax_rates) }}
+<h3 class="spaced">{{ _('Photos de référence') }}</h3>{{ photo(uid='new-references',name='photos',multiple=true,label='Photos de référence (facultatif)',alt='Photo du produit') }}<p class="muted">{{ _('Ajoutez la face, l’arrière et le connecteur de chaque variante. Le nom et la référence permettent de les distinguer.') }}</p><button class="button primary full-button">{{ icon('plus') }}{{ _('Ajouter le produit') }}</button></form>{% endif %}
+</div>
+{% endblock %}
+

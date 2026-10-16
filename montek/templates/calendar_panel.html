@@ -1,0 +1,14 @@
+{% from 'macros.html' import icon %}
+<div class="calendar-month-nav">
+{% if previous_month %}<a class="icon-button calendar-prev" href="{{ url_for('calendar.index',month=previous_month) }}" data-calendar-month="{{ previous_month }}" aria-label="{{ _('Mois précédent') }}">{{ icon('chevron') }}</a>{% else %}<span></span>{% endif %}
+<div><h3 tabindex="-1" data-calendar-heading>{{ _(month_name) }} {{ year }}</h3><p>{{ month_total }} {{ _('appareil(s) à échéance') }}</p></div>
+{% if next_month %}<a class="icon-button" href="{{ url_for('calendar.index',month=next_month) }}" data-calendar-month="{{ next_month }}" aria-label="{{ _('Mois suivant') }}">{{ icon('chevron') }}</a>{% else %}<span></span>{% endif %}
+</div>
+<div class="calendar-weekdays" aria-hidden="true">{% for day in weekdays %}<span>{{ _(day)[:3] }}</span>{% endfor %}</div>
+<div class="calendar-days" aria-label="{{ _('Échéances du mois') }}">
+{% for week in weeks %}{% for day in week %}
+{% if day.current_month %}<a class="calendar-day {{ 'is-today' if day.today else '' }} {{ 'has-due' if day.count else '' }}" href="{{ url_for('repairs.index',due=day.date) }}" aria-label="{{ day.date }} · {{ day.count }} {{ _('appareil(s) à échéance') }}" {{ 'aria-current=date' if day.today else '' }}><time datetime="{{ day.date }}">{{ day.day }}</time><span class="calendar-day-count">{{ day.count }}</span></a>
+{% else %}<span class="calendar-day outside-month" aria-hidden="true"><span>{{ day.day }}</span></span>{% endif %}
+{% endfor %}{% endfor %}
+</div>
+<p class="calendar-footnote">{{ _('Le nombre sous chaque date indique les appareils à remettre à cette échéance.') }}</p>

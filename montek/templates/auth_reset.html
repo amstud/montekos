@@ -1,0 +1,11 @@
+{% extends 'auth_base.html' %}{% from 'macros.html' import csrf %}
+{% block content %}
+<p class="eyebrow">MONTEK OS</p><h1>{{ _('Réinitialiser le mot de passe') }}</h1>
+{% if invalid %}<p class="subtitle">{{ _('Ce lien a expiré ou a déjà été utilisé.') }}</p><a class="button primary full-button" href="{{ url_for('auth.forgot') }}">{{ _('Demander un nouveau lien') }}</a>
+{% else %}<p class="subtitle">{{ _('Choisissez votre nouveau mot de passe.') }}</p>
+<form method="post" class="auth-form">{{ csrf() }}
+<div class="field"><label for="reset-password">{{ _('Nouveau mot de passe') }}</label><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required autofocus><small>{{ _('Au moins 10 caractères.') }}</small></div>
+<div class="field"><label for="reset-confirm">{{ _('Confirmer le mot de passe') }}</label><input id="reset-confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></div>
+<button class="button primary full-button">{{ _('Enregistrer le mot de passe') }}</button></form>{% endif %}
+<p class="auth-note"><a href="{{ url_for('auth.login') }}">{{ _('Retour à la connexion') }}</a></p>
+{% endblock %}

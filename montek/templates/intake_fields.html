@@ -1,0 +1,50 @@
+{% from 'macros.html' import icon %}
+{% macro personal(data={},readonly=false) -%}
+<div class="fields">
+{% for name,label,kind,autocomplete in [('last_name','Nom','text','family-name'),('first_name','Prénom','text','given-name'),('phone','Téléphone','tel','tel'),('email','Courriel','email','email')] %}
+<div class="field"><label for="{{ name }}">{{ _(label) }}{{ ' *' if name!='email' else ' · ' ~ _('facultatif') }}</label><input id="{{ name }}" name="{{ name }}" type="{{ kind }}" value="{{ data[name]|default('') or '' }}" autocomplete="{{ autocomplete }}" maxlength="{{ 254 if name=='email' else 100 }}" {{ 'required' if name!='email' else '' }} {{ 'readonly' if readonly else '' }}></div>
+{% endfor %}
+<div class="field full"><label for="address">{{ _('Adresse (facultatif)') }}</label><input id="address" name="address" value="{{ data.address|default('') or '' }}" autocomplete="street-address" maxlength="500" {{ 'readonly' if readonly else '' }}></div>
+</div>
+{%- endmacro %}
+
+{% macro device(data={},required=false,staff=false) -%}
+<div class="intake-device-fields" data-device-fields>
+<fieldset class="device-picker intake-device-picker"><legend>{{ _('Type d’appareil') }} <span data-intake-marker>{{ '*' if required else '' }}</span></legend>{% for key,label,symbol in device_types %}
+<label class="device-option"><input type="radio" name="device_type" value="{{ key }}" data-intake-required {{ 'required' if required else '' }} {{ 'checked' if data.device_type|default('')==key else '' }}><span>{{ icon(symbol) }}<strong>{{ _(label) }}</strong>{{ icon('check') }}</span></label>{% endfor %}</fieldset>
+<div class="fields">
+<div class="field"><label for="brand">{{ _('Marque') }} <span data-intake-marker>{{ '*' if required else '' }}</span></label><input id="brand" name="brand" value="{{ data.brand|default('') or '' }}" list="intake-brands" maxlength="300" data-intake-required {{ 'required' if required else '' }} placeholder="{{ _('Ex. Apple, Samsung, Dell…') }}"><datalist id="intake-brands">{% for brand in ['Apple','Samsung','Dell','HP','Lenovo','Asus','Acer','Microsoft','Google','Huawei','Sony','Nintendo','MSI','LG','Autre'] %}<option value="{{ brand }}">{% endfor %}</datalist></div>
+<div class="field"><label for="model">{{ _('Modèle') }} <span data-intake-marker>{{ '*' if required else '' }}</span></label><input id="model" name="model" value="{{ data.model|default('') or '' }}" maxlength="300" data-intake-required data-intake-model {{ 'required' if required else '' }} placeholder="{{ _('Référence ou modèle de l’appareil…') }}"></div>
+<div class="field full"><label for="problem">{{ _('Problème rencontré') }} <span data-intake-marker>{{ '*' if required else '' }}</span></label><div class="symptom-chips intake-symptoms" role="group" aria-label="{{ _('Problèmes fréquents') }}">
+{% for symptom,types in [('Ne démarre pas','desktop laptop tablet phone console other'),('Ne charge pas','laptop tablet phone other'),('Lent / bloque','desktop laptop tablet other'),('Écran / affichage','desktop laptop tablet phone console other'),('Surchauffe','desktop laptop console other'),('Réseau','desktop laptop tablet console other'),('Batterie se décharge vite','tablet phone'),('Son / microphone','phone'),('Caméra','phone'),('Manette / commandes','console')] %}<button type="button" class="chip" data-intake-symptom="{{ _(symptom) }}" data-device-types="{{ types }}" aria-controls="problem" aria-pressed="false">{{ _(symptom) }}</button>{% endfor %}</div><textarea id="problem" name="problem" maxlength="5000" rows="3" data-intake-required {{ 'required' if required else '' }} placeholder="{{ _('Précisez le problème ou choisissez une option ci-dessus.') }}">{{ data.problem|default('') or '' }}</textarea></div>
+{% if staff %}<div class="field"><label for="location">{{ _('Emplacement') }} *</label><input id="location" name="location" value="{{ data.location|default(_('Réception')) or _('Réception') }}" maxlength="300" required></div><div class="field"><label for="due">{{ _('Date promise') }} *</label><input id="due" name="due" type="date" value="{{ data.due|default(default_due) }}" required></div>{% endif %}
+</div>
+<details class="optional-fields intake-device-optional"><summary>{{ _('Numéro de série et accessoires') }} <span class="muted">{{ _('· facultatif') }}</span></summary><div class="fields spaced"><div class="field"><label for="serial">{{ _('Numéro de série / IMEI') }}</label><input id="serial" name="serial" value="{{ data.serial|default('') or '' }}" maxlength="300"></div><div class="field"><label for="accessories">{{ _('Accessoires déposés (facultatif)') }}</label><textarea id="accessories" name="accessories" maxlength="2000" rows="2">{{ data.accessories|default('') or '' }}</textarea></div></div></details>
+</div>
+{%- endmacro %}
+
+{% macro signature(name,label,required=false,existing='',uid='') -%}
+{% set pad_id=uid or name %}
+<div id="{{ pad_id }}-editor" class="signature-pad" data-signature-pad data-required="{{ 'true' if required else 'false' }}" data-required-message="{{ _('Veuillez dessiner votre signature dans le cadre.') }}" data-empty-label="{{ _('Aucune signature') }}" data-signed-label="{{ _('Signature enregistrée dans le formulaire') }}">
+<div class="signature-heading"><label id="{{ pad_id }}-label" for="{{ pad_id }}-canvas">{{ _(label) }}{{ ' *' if required else '' }}</label><div class="signature-toolbar"><button type="button" class="text-button" data-signature-clear>{{ _('Effacer') }}</button><button type="button" class="button secondary small signature-expand" data-signature-expand aria-expanded="false" aria-controls="{{ pad_id }}-editor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>{{ _('Agrandir') }}</button><button type="button" class="button secondary small" data-signature-close hidden>{{ _('Fermer') }}</button></div></div>
+<div class="signature-stage" data-signature-stage><canvas id="{{ pad_id }}-canvas" width="1000" height="300" tabindex="0" aria-labelledby="{{ pad_id }}-label" aria-describedby="{{ pad_id }}-help"></canvas></div>
+<input type="hidden" name="{{ name }}" data-signature-value value="{{ existing or '' }}">
+<p id="{{ pad_id }}-help" class="signature-help">{{ _('Signez avec le doigt, le stylet ou la souris.') }}</p><small data-signature-state role="status">{{ _('Aucune signature') }}</small>
+<div class="signature-fullscreen-footer" data-signature-footer hidden><small>{{ _('Tournez votre téléphone pour avoir plus de place.') }}</small><button type="button" class="button primary" data-signature-done>{{ _('Terminer') }}</button></div>
+<noscript><p class="signature-help">{{ _('Activez JavaScript pour signer, ou demandez à l’atelier de compléter la fiche.') }}</p></noscript>
+</div>
+{%- endmacro %}
+
+{% macro preview(value,label,date='') -%}
+<div class="signature-saved"><strong>{{ _(label) }}</strong>{% if value %}<svg class="signature-preview" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="{{ _(label) }}">{% for path in value|signature_paths %}<path d="{{ path }}" fill="none" stroke="#19243a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />{% endfor %}</svg><small>{{ date|date_time if date else _('Signée') }}</small>{% else %}<p class="muted">{{ _('À signer') }}</p>{% endif %}</div>
+{%- endmacro %}
+
+{% macro photo(existing_url='',uid='intake-photo',name='photo',multiple=false,required=false,label='',alt='') -%}
+<div class="photo-picker" data-photo-picker data-normalize-url="{{ url_for('photos.normalize') }}" data-size-error="{{ _('La photo est trop grande. Choisissez une image plus petite.') }}" data-type-error="{{ _('Choisissez une image.') }}" data-required-error="{{ _('Choisissez une photo.') }}" data-count-error="{{ _('Ajoutez au maximum 4 photos à la fois.') }}" data-decode-error="{{ _('Cette photo ne peut pas être affichée. Choisissez une image JPEG, PNG ou WebP.') }}" data-loading-label="{{ _('Préparation de la photo…') }}" data-added-label="{{ _('Photos jointes') if multiple else _('Photo jointe') }}">
+<div class="photo-preview" data-photo-preview {{ '' if existing_url else 'hidden' }}><img data-photo-image loading="lazy" decoding="async" {% if existing_url %}src="{{ existing_url }}"{% endif %} alt="{{ _(alt or 'Photo de l’appareil') }}"></div>
+<label for="{{ uid }}" class="photo-input-label">{{ _(label) if label else (_('Photos du diagnostic (facultatif)') if multiple else _('Photo de l’appareil (facultatif)')) }}</label>
+<input id="{{ uid }}" type="file" name="{{ name }}" accept="image/*" data-photo-file {{ 'multiple' if multiple else '' }} {{ 'required' if required else '' }}>
+<div class="photo-actions" data-photo-actions hidden><button type="button" class="button secondary small" data-photo-capture>{{ _('Prendre une photo') }}</button><button type="button" class="button secondary small" data-photo-choose>{{ _('Choisir une image') }}</button><button type="button" class="text-button" data-photo-clear hidden>{{ _('Retirer') }}</button></div>
+<small class="photo-feedback" data-photo-feedback role="status">{{ _('Les photos sont adaptées automatiquement avant l’envoi.') }}</small>
+</div>
+{%- endmacro %}

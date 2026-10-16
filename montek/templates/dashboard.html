@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon %}{% from 'daily_components.html' import daily_list %}
+{% block content %}
+<div class="page-heading dashboard-heading"><h1>{{ _("Aujourd’hui") }}</h1>{% if can('inventory.view') %}<a class="dashboard-order-tile" href="{{ url_for('inventory.stock') }}" aria-label="{{ _('Commandes en cours') }} · {{ pending_orders.total }}"><span class="order-tile-title">{{ icon('box') }}{{ _('Commandes en cours') }}</span><strong>{{ pending_orders.total }}</strong><small>{{ pending_orders.parts }} {{ _('pièces') }} · {{ pending_orders.stock }} {{ _('réassorts') }}</small></a>{% endif %}</div>
+<div class="stats dashboard-stats">
+<a class="stat active-stat" href="{{ url_for('repairs.index',active=1) }}"><span class="stat-label">{{ _("Appareils en cours") }}</span><strong>{{ active }}</strong><small>{{ total_repairs }} {{ _('au total') }}</small></a>
+<a class="stat" href="{{ url_for('repairs.index',mine=1,active=1) }}"><span class="stat-label">{{ _('Mes appareils') }}</span><strong>{{ mine_count }}</strong><small>{{ _('attribués à mon compte') }}</small></a>
+<a class="stat attention-stat" href="{{ url_for('repairs.index',attention=1) }}"><span class="stat-label">{{ _('À surveiller') }}</span><strong>{{ urgent }}</strong><small>{{ _('Retards et urgences réunis') }}</small></a>
+<a class="stat ready-stat" href="{{ url_for('repairs.index',status='Prêt') }}"><span class="stat-label">{{ _("Prêts à remettre") }}</span><strong>{{ ready }}</strong><small>{{ _('clients à prévenir ou à accueillir') }}</small></a>
+</div>
+{% include 'dashboard_assigned_intakes.html' %}
+<div class="dashboard-work"><section class="panel priority-panel"><div class="section-heading"><h2>{{ _("Tâches importantes") }} <span class="badge neutral">{{ task_count }}</span></h2><a class="text-link" href="{{ url_for('people.tasks') }}">{{ _("Toutes les tâches →") }}</a></div>
+{% for t in tasks %}<div class="action-row"><span class="action-dot urgent-dot"></span><div class="record-body"><strong>{{ t.title }}</strong><span>{{ t.assigned_names or t.owner or _('Non attribuée') }} · {{ t.model or _('Atelier') }} · {{ t.due }}</span><small>{{ _('Créé par') }} {{ t.created_by or _('Non renseigné') }}</small></div>
+<a class="icon-button" href="{{ url_for('repairs.detail',repair_id=t.repair_id) if t.repair_id else url_for('people.tasks') }}" aria-label="{{ _("Ouvrir") }} {{ t.title }}">{{ icon('arrow') }}</a></div>
+{% else %}<div class="empty compact"><span class="quiet-check">{{ icon('check') }}</span><p>{{ _("Aucune tâche importante.") }}</p></div>{% endfor %}</section>
+{% if daily_summary.total %}<section class="panel dashboard-daily"><div class="section-heading"><h2>{{ _('Liste quotidienne') }}</h2><a class="text-link" href="{{ url_for('daily.index') }}"><span data-daily-done>{{ daily_summary.done }}</span>/<span data-daily-total>{{ daily_summary.total }}</span> {{ icon('arrow') }}</a></div>{{ daily_list(daily_summary,true) }}</section>{% else %}<a class="daily-setup-link" href="{{ url_for('daily.index') }}">{{ icon('check') }}{{ _('Liste quotidienne') }}{{ icon('arrow') }}</a>{% endif %}</div>
+{% endblock %}

@@ -4,42 +4,42 @@
 <!doctype html><html lang="{{ ui_language }}" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-capable" content="yes">
-<script src="{{ url_for('static',filename='js/theme-init.js',v='0.27') }}"></script>
+<script src="{{ url_for('static',filename='js/theme-init.js',v='0.28') }}"></script>
 <title>{{ page_title }} · Montek OS</title>
 <link rel="icon" href="{{ url_for('static',filename='icon.svg') }}" type="image/svg+xml">
 <link rel="manifest" href="{{ url_for('static',filename='manifest.json') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/app.css',v='0.19') }}">
-<link rel="stylesheet" href="{{ url_for('static',filename='css/dialog-compat.css',v='0.27') }}">
-<script defer src="{{ url_for('static',filename='js/dialog-compat.js',v='0.27') }}"></script>
-<script defer src="{{ url_for('static',filename='js/form-compat.js',v='0.27') }}"></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/intake.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/dialog-compat.css',v='0.28') }}">
+<script defer src="{{ url_for('static',filename='js/dialog-compat.js',v='0.28') }}"></script>
+<script defer src="{{ url_for('static',filename='js/form-compat.js',v='0.28') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/intake.css',v='0.28') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/qr-selector.css',v='0.9') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/calendar.css') }}">
 <script>window.MONTEK_I18N={{ ui_strings|tojson }};window.MONTEK_LANGUAGE={{ ui_language|tojson }};</script>
 <script defer src="{{ url_for('static',filename='js/jsQR.js') }}"></script>
 <script defer src="{{ url_for('static',filename='js/qr-camera.js',v='0.9') }}"></script>
-<script defer src="{{ url_for('static',filename='js/app.js',v='0.27') }}"></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-picker.css',v='0.27') }}">
-<script defer src="{{ url_for('static',filename='js/repair-picker.js',v='0.27') }}"></script>
-<script defer src="{{ url_for('static',filename='js/qr-selector.js',v='0.27') }}"></script>
-<script defer src="{{ url_for('static',filename='js/photos.js',v='0.27') }}"></script>
-<script defer src="{{ url_for('static',filename='js/intake-device.js',v='0.27') }}"></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/signatures.css',v='0.27') }}">
-<script defer src="{{ url_for('static',filename='js/signatures.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/app.js',v='0.28') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-picker.css',v='0.28') }}">
+<script defer src="{{ url_for('static',filename='js/repair-picker.js',v='0.28') }}"></script>
+<script defer src="{{ url_for('static',filename='js/qr-selector.js',v='0.28') }}"></script>
+<script defer src="{{ url_for('static',filename='js/photos.js',v='0.28') }}"></script>
+<script defer src="{{ url_for('static',filename='js/intake-device.js',v='0.28') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/signatures.css',v='0.28') }}">
+<script defer src="{{ url_for('static',filename='js/signatures.js',v='0.28') }}"></script>
 <script defer src="{{ url_for('static',filename='js/calendar.js') }}"></script>
 <link rel="stylesheet" href="{{ url_for('static',filename='css/auth.css',v='0.15') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/daily.css',v='0.17') }}">
-<link rel="stylesheet" href="{{ url_for('static',filename='css/roles-tasks.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/roles-tasks.css',v='0.28') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/workspace.css',v='0.12') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='css/database.css',v='0.12') }}">
-<script defer src="{{ url_for('static',filename='js/daily.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/daily.js',v='0.28') }}"></script>
 <script defer src="{{ url_for('static',filename='js/tasks.js',v='0.12') }}"></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/navigation.css',v='0.27') }}">
-<link rel="stylesheet" href="{{ url_for('static',filename='css/tablet.css',v='0.27') }}">
-{% if request.endpoint=='repairs.index' %}<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-list.css',v='0.27') }}"><script defer src="{{ url_for('static',filename='js/repair-filters.js',v='0.27') }}"></script>{% endif %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/dashboard.css',v='0.27') }}">
-<link rel="stylesheet" href="{{ url_for('static',filename='css/release-motion.css',v='0.27') }}">
-<script defer src="{{ url_for('static',filename='js/navigation.js',v='0.27') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/navigation.css',v='0.28') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/tablet.css',v='0.28') }}">
+{% if request.endpoint=='repairs.index' %}<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-list.css',v='0.28') }}"><script defer src="{{ url_for('static',filename='js/repair-filters.js',v='0.28') }}"></script>{% endif %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/dashboard.css',v='0.28') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/release-motion.css',v='0.28') }}">
+<script defer src="{{ url_for('static',filename='js/navigation.js',v='0.28') }}"></script>
 </head><body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></symbol>
@@ -87,7 +87,7 @@
 {% for endpoint,symbol,label in links %}
 {% if can(endpoint_permission(endpoint,'GET')) %}<a href="{{ url_for(endpoint) }}" class="{{ 'active' if active_section==endpoint else '' }}"{% if active_section==endpoint %} aria-current="page"{% endif %}{% if endpoint=='core.tools' %} data-tools-open role="button" aria-haspopup="dialog" aria-controls="tools-drawer" aria-expanded="false"{% endif %} title="{{ _(label) }}">{{ icon(symbol) }}<span>{{ _(label) }}</span></a>
 {% endif %}{% endfor %}</nav>
-<div class="sidebar-bottom">{% if can('settings') %}<a href="{{ url_for('operations.preferences') }}" class="{{ 'active' if active_section=='operations.preferences' else '' }}"{% if active_section=='operations.preferences' %} aria-current="page"{% endif %} title="{{ _('Réglages') }}">{{ icon('settings') }}<span>{{ _('Réglages') }}</span></a>{% endif %}<div class="workspace">{% if current_user %}<details class="workspace-account"><summary><span class="avatar">{{ current_user.name[:2]|upper }}</span><span>{{ current_user.name }}<small>{{ _(role_labels[current_user.role]) }} · v0.27</small></span></summary><div class="account-popover"><a href="{{ url_for('auth.password') }}">{{ _('Mon compte') }}</a><form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="text-button">{{ _('Se déconnecter') }}</button></form></div></details>{% else %}<span class="avatar">MS</span><span>{{ config_shop.shop }}<small>{{ _('Espace atelier') }} · v0.27</small></span>{% endif %}</div></div>
+<div class="sidebar-bottom">{% if can('settings') %}<a href="{{ url_for('operations.preferences') }}" class="{{ 'active' if active_section=='operations.preferences' else '' }}"{% if active_section=='operations.preferences' %} aria-current="page"{% endif %} title="{{ _('Réglages') }}">{{ icon('settings') }}<span>{{ _('Réglages') }}</span></a>{% endif %}<div class="workspace">{% if current_user %}<details class="workspace-account"><summary><span class="avatar">{{ current_user.name[:2]|upper }}</span><span>{{ current_user.name }}<small>{{ _(role_labels[current_user.role]) }} · v0.28</small></span></summary><div class="account-popover"><a href="{{ url_for('auth.password') }}">{{ _('Mon compte') }}</a><form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="text-button">{{ _('Se déconnecter') }}</button></form></div></details>{% else %}<span class="avatar">MS</span><span>{{ config_shop.shop }}<small>{{ _('Espace atelier') }} · v0.28</small></span>{% endif %}</div></div>
 </aside>
 {% endif %}
 <div class="app-shell">
@@ -105,7 +105,7 @@
 <dialog id="tools-drawer" class="tools-drawer" aria-labelledby="tools-drawer-title" data-dialog-scroll-managed="true">
 <div class="tools-drawer-heading"><div><small>{{ _('Atelier') }}</small><h2 id="tools-drawer-title">{{ _('Tous les outils') }}</h2></div><button class="icon-button" type="button" data-tools-close aria-label="{{ _('Fermer') }}" autofocus>×</button></div>
 <nav class="drawer-tools" aria-label="{{ _('Tous les outils') }}">{{ tool_links('drawer') }}</nav>
-{% if current_user %}<div class="drawer-account"><div class="drawer-account-identity"><span class="avatar">{{ current_user.name[:2]|upper }}</span><div><strong>{{ current_user.name }}</strong><small>{{ _(role_labels[current_user.role]) }} · v0.27</small></div></div><div class="drawer-account-actions"><a href="{{ url_for('auth.password') }}">{{ _('Mon compte') }}</a><form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="drawer-logout" type="submit">{{ _('Se déconnecter') }}{{ icon('arrow') }}</button></form></div></div>{% endif %}
+{% if current_user %}<div class="drawer-account"><div class="drawer-account-identity"><span class="avatar">{{ current_user.name[:2]|upper }}</span><div><strong>{{ current_user.name }}</strong><small>{{ _(role_labels[current_user.role]) }} · v0.28</small></div></div><div class="drawer-account-actions"><a href="{{ url_for('auth.password') }}">{{ _('Mon compte') }}</a><form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="drawer-logout" type="submit">{{ _('Se déconnecter') }}{{ icon('arrow') }}</button></form></div></div>{% endif %}
 </dialog>
 <dialog id="search-dialog" aria-labelledby="search-dialog-title"><div class="dialog-top"><h2 id="search-dialog-title">{{ _('Retrouver un dossier') }}</h2><button class="icon-button" type="button" data-close-dialog aria-label="{{ _('Fermer') }}">×</button></div>
 <form action="{{ url_for('repairs.index') }}"><label class="sr-only" for="global-q">{{ _('Recherche') }}</label><input id="global-q" name="q" placeholder="{{ _('Client, marque, modèle ou numéro') }}" autocomplete="off"><button class="button primary">{{ _('Rechercher') }} {{ icon('arrow') }}</button></form></dialog>

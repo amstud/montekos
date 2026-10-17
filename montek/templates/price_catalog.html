@@ -3,7 +3,7 @@
 {% block content %}
 {% set manage_catalog = can is not defined or can('catalog.manage') %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/price-scan.css',v='0.16') }}">
-<script defer src="{{ url_for('static',filename='js/price-scan.js',v='0.27') }}"></script>
+<script defer src="{{ url_for('static',filename='js/price-scan.js',v='0.28') }}"></script>
 <script defer src="{{ url_for('static',filename='js/price-taxes.js',v='0.9') }}"></script>
 <div class="page-heading"><div><p class="eyebrow">{{ _('ACCESSOIRES') }}</p><h1>{{ _('Catalogue des prix') }}</h1><p class="muted">{{ _('Définissez les produits et les prix utilisés par Scan prix.') }}</p></div><a class="button secondary" href="{{ url_for('price_scan.scan') }}">{{ icon('image') }}{{ _('Scan prix') }}</a></div>
 {% if error %}<div class="notice error" role="alert">{{ _(error) }}</div>{% endif %}

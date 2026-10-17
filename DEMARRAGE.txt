@@ -1,7 +1,7 @@
-MONTEK OS 0.27 — DÉMARRAGE
+MONTEK OS 0.28 — DÉMARRAGE
 
 INSTALLER
-1. Extraire entièrement Montek-OS-Web-v0.27.zip.
+1. Extraire entièrement Montek-OS-Web-v0.28.zip.
 2. Installer Python 3.10 ou plus.
 3. Ouvrir montek-web, puis installer.bat et lancer.bat.
 Il n’y a que deux BAT : installer et lancer.
@@ -46,6 +46,11 @@ Attribuer une fiche à un membre actif : elle apparaît sur son accueil. Le tech
 consulte ses fiches attribuées ; l’accueil ou un responsable les complète/vérifie.
 
 DOSSIERS ET IMPRESSION
+Pour changer l’échéance après création, cliquer sur la date ou Modifier dans
+l’en-tête du dossier, choisir une date puis Enregistrer. L’accueil, les managers
+et les administrateurs peuvent le faire pour tous les statuts ; le technicien
+consulte la date. La modification apparaît dans l’historique et le calendrier.
+Si la page est périmée, la recharger avant de réessayer.
 Statuts : À diagnostiquer, En réparation, En attente de pièces, Réparation terminée,
 Prêt, Remis et Annulé. Les annulés ont leur section et sortent des listes actives.
 Prêt demande un prix final TTC. Ce prix reste modifiable avec confirmation.
@@ -117,11 +122,16 @@ Garder les réglages privés Square/Gmail/Tailscale, exclus des sauvegardes SQLi
 Résoudre les paiements en attente avant restauration. Voir MISE_A_JOUR.txt et
 README.md. Les essais et limites sont décrits dans docs/VALIDATION.md.
 
-NOUVEAUTÉS 0.27
+NOUVEAUTÉ 0.28
+Échéance modifiable directement depuis l’en-tête du dossier après création,
+avec historique, actualisation du calendrier et protection contre une page périmée.
+Le schéma SQLite reste en version 27.
+
+FONCTIONS DE LA VERSION 0.27
 Liste Appareils plus lisible, filtres réunis, estimation modifiable dans la ligne,
 suivi de réparation payé au passage à Remis, petite tuile commandes sur l’accueil.
 Copier le résumé est centré. Rapport quotidien imprimable en format caisse.
 Diagnostics multiples avec photos propres à chaque rapport et sauvegardes adaptées.
-Le schéma de la base passe en version 27 au démarrage, sans effacer les dossiers.
+Le schéma de la base reste en version 27, sans effacer les dossiers.
 Les quatre priorités, l’attribution après création, le diagnostic offert et la
 navigation sans glissement de la version précédente restent disponibles.

@@ -1,4 +1,9 @@
 ENGLISH = {
+    'Modifier l’échéance':'Change due date',
+    'Échéance enregistrée.':'Due date saved.',
+    'Choisissez une date d’échéance valide.':'Choose a valid due date.',
+    'Rechargez le dossier avant de modifier l’échéance.':'Reload the repair before changing the due date.',
+    'L’échéance a été modifiée entre-temps. Vérifiez la date actuelle puis enregistrez à nouveau.':'The due date changed in another session. Check the current date and save again.',
     'Annulé':'Cancelled','Appareils annulés':'Cancelled devices',
     'Langue de mon compte':'My account language','Langue du logiciel':'Interface language',
     'Langue de l’atelier':'Shop default language','Enregistrer la langue':'Save language',

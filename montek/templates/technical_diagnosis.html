@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% from 'macros.html' import icon,csrf,back_link %}{% from 'intake_fields.html' import photo %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-diagnoses.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-diagnoses.css',v='0.28') }}">
 {{ back_link(url_for('repairs.detail',repair_id=repair.id),'Retour au dossier') }}
 <div class="page-heading"><div><h1>{{ _('Diagnostic technique') }}</h1><p class="subtitle">{{ repair.brand }} {{ repair.model }} · {{ repair.client }}</p></div></div>
 {% if technical_diagnoses %}<nav class="diagnosis-picker" aria-label="{{ _('Diagnostics techniques') }}">{% for diagnostic in technical_diagnoses %}<a class="button secondary small {{ 'active' if selected_diagnosis and selected_diagnosis.id==diagnostic.id else '' }}" href="{{ url_for('repairs.diagnosis',repair_id=repair.id,diagnosis_id=diagnostic.id) }}" {{ 'aria-current=page' if selected_diagnosis and selected_diagnosis.id==diagnostic.id else '' }}>{{ _('Diagnostic') }} {{ technical_diagnoses|length-loop.index0 }} · {{ diagnostic.created_at|date_time }}</a>{% endfor %}{% if repair.status not in ['Remis','Annulé'] %}<a class="button secondary small" href="{{ url_for('repairs.diagnosis',repair_id=repair.id,new=1) }}">{{ icon('plus') }}{{ _('Nouveau diagnostic') }}</a>{% endif %}</nav>{% endif %}

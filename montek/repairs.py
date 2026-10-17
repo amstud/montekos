@@ -282,6 +282,46 @@ def change_location(repair_id):
     flash("Emplacement enregistré.","success")
     return redirect(url_for("repairs.detail",repair_id=repair_id))
 
+class DueDateConflict(ValueError):
+    pass
+
+
+def check_due_snapshot(repair,expected):
+    if expected!=repair['due']:
+        raise DueDateConflict("L’échéance a été modifiée entre-temps. Vérifiez la date actuelle puis enregistrez à nouveau.")
+
+
+def record_due_change(repair,due):
+    if due!=repair['due']:
+        event(repair['id'],f"Échéance modifiée : {repair['due']} → {due}")
+
+
+@bp.post("/repairs/<int:repair_id>/due")
+def change_due(repair_id):
+    require_access('repairs.edit')
+    repair=one('repairs',repair_id)
+    try:
+        due=request.form.get('due','').strip()
+        if date.fromisoformat(due).isoformat()!=due:
+            raise ValueError()
+    except ValueError:
+        return repair_page(repair,due_error="Choisissez une date d’échéance valide.",due_input=request.form.get('due','')[:20]),422
+    expected=request.form.get('expected_due')
+    if expected is None or len(expected)>20:
+        return repair_page(repair,due_error="Rechargez le dossier avant de modifier l’échéance.",due_input=due),422
+    connection=get_db()
+    try:
+        with connection:
+            connection.execute('BEGIN IMMEDIATE')
+            repair=one('repairs',repair_id)
+            check_due_snapshot(repair,expected)
+            connection.execute('UPDATE repairs SET due=? WHERE id=?',(due,repair_id))
+            record_due_change(repair,due)
+    except DueDateConflict as error:
+        return repair_page(one('repairs',repair_id),due_error=str(error),due_input=due),409
+    flash("Échéance enregistrée.","success")
+    return redirect(url_for('repairs.detail',repair_id=repair_id))
+
 @bp.get("/diagnostics")
 def assessments():
     rows=get_db().execute("SELECT * FROM repairs WHERE status<>'Remis' ORDER BY due,id DESC").fetchall()
@@ -358,14 +398,21 @@ def update(repair_id):
     problem=text("problem",True) if "problem" in request.form else repair["problem"]
     try:
         with get_db():
+            get_db().execute('BEGIN IMMEDIATE')
+            current=one('repairs',repair_id)
+            if 'expected_due' in request.form:
+                check_due_snapshot(current,request.form['expected_due'])
             transition_status(repair,status,request.form.get("expected_status",repair["status"]),request.form)
             get_db().execute("""UPDATE repairs SET location=CASE WHEN ? THEN ? ELSE location END,
                 due=?,diagnosis=?,device_type=?,brand=?,model=?,problem=? WHERE id=?""",
                             (has_location,location,due,diagnosis,device_type,brand,model,problem,repair_id))
+            record_due_change(current,due)
             if "diagnosis" in request.form and diagnosis:
                 get_db().execute("UPDATE repairs SET diagnostic_state='completed' WHERE id=?",(repair_id,))
             if has_location and location!=repair["location"]:
                 event(repair_id,f"Déplacement : {repair['location']} → {location}")
+    except DueDateConflict as error:
+        return repair_page(one('repairs',repair_id),due_error=str(error),due_input=due),409
     except PriceConfirmationRequired as error:
         return price_page(one("repairs",repair_id),request.form,str(error)),422
     except StatusRequirements as error:

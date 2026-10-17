@@ -189,7 +189,7 @@ def endpoint_permission(endpoint, method=None):
         return "quotes.manage"
     if endpoint == 'repairs.change_priority':
         return 'repairs.work'
-    if endpoint in {"repairs.update", "repairs.change_price"}:
+    if endpoint in {"repairs.update", "repairs.change_price", "repairs.change_due"}:
         return "repairs.edit"
     if endpoint and (endpoint.startswith("repairs.") or endpoint.startswith("intake.") or endpoint.startswith("receipts.")):
         return "repairs.work"

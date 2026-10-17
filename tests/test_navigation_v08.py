@@ -57,10 +57,10 @@ class NavigationV08Tests(unittest.TestCase):
 
     def test_photo_scripts_use_current_version_in_staff_and_client_pages(self):
         html = self.case.client.get('/repairs/new').get_data(as_text=True)
-        self.assertIn('/static/js/photos.js?v=0.27', html)
+        self.assertIn('/static/js/photos.js?v=0.28', html)
         self.case.start_customer()
         html = self.case.client.get('/intake').get_data(as_text=True)
-        self.assertIn('/static/js/photos.js?v=0.27', html)
+        self.assertIn('/static/js/photos.js?v=0.28', html)
 
     def test_lan_pin_and_fixed_workshop_return_code_are_independent(self):
         self.case.app.config['LAN_PIN'] = '12468'

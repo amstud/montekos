@@ -98,7 +98,7 @@ class DesktopV010Tests(unittest.TestCase):
         customer = self.case.client.get('/intake').get_data(as_text=True)
         for page in (staff, customer):
             with self.subTest(client=page is customer):
-                init = '/static/js/theme-init.js?v=0.27'
+                init = '/static/js/theme-init.js?v=0.28'
                 self.assertIn('<script src="' + init + '"></script>', page)
                 self.assertLess(page.index(init), page.index('rel="stylesheet"'))
                 self.assertIn('/static/css/app.css?v=0.19', page)

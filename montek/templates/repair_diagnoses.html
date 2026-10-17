@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-diagnoses.css',v='0.27') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/repair-diagnoses.css',v='0.28') }}">
 {% if technical_diagnoses or (can('repairs.work') and repair.status not in ['Remis','Annulé']) %}
 <section class="panel compact-panel repair-diagnoses" aria-label="{{ _('Diagnostics techniques') }}">
 <div class="section-heading"><h2>{{ _('Diagnostics techniques') }} <span class="count">{{ technical_diagnoses|length }}</span></h2>{% if repair.status not in ['Remis','Annulé'] and can('repairs.work') %}<a class="button secondary small" href="{{ url_for('repairs.diagnosis',repair_id=repair.id,new=1) }}">{{ icon('plus') }}{{ _('Nouveau diagnostic') }}</a>{% endif %}</div>

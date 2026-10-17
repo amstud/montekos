@@ -1,4 +1,4 @@
-# Montek OS 0.27
+# Montek OS 0.28
 
 Pour tester depuis GitHub dans le navigateur : [guide GitHub Codespaces et tests](docs/TESTER_SUR_GITHUB.md).
 Une configuration Codespaces et des tests automatiques GitHub Actions sont fournis.
@@ -8,6 +8,8 @@ Pour facturer les boutiques abonnées à Montek OS : [facturation mensuelle de l
 Ce module administrateur, désactivé par défaut, calcule 1 % des encaissements HT avec un minimum de 69 $CA par mois et permet un suivi manuel des règlements.
 
 Application web pour les dossiers de réparation, fiches clients, signatures, tâches, catalogue, panier et factures. La base et les photos restent sur le PC serveur ; téléphones et tablettes ouvrent la même application dans leur navigateur.
+
+La v0.28 permet de **modifier une échéance après sa définition**, directement dans l’en-tête du dossier : cliquer sur la date ou sur **Modifier**, choisir la nouvelle date puis **Enregistrer**. L’accueil, les managers et les administrateurs disposent de cette action ; le technicien consulte la date. La modification est conservée dans l’historique et actualise les échéances du calendrier. Une page périmée ne remplace pas une modification plus récente. Cette version conserve le schéma SQLite **27**.
 
 La v0.27 rend la liste Appareils plus lisible avec des textes agrandis et des filtres réunis dans un bouton. Cliquer sur **À établir** ou sur l’estimation ouvre sa saisie directement depuis la ligne. Elle ajoute le paiement de réparation automatique au passage à **Remis**, une petite tuile des commandes sur l’accueil, le rapport quotidien imprimable et plusieurs diagnostics par appareil. Après mise à jour, fermer l’ancien onglet Safari puis rouvrir Montek.
 
@@ -38,7 +40,7 @@ le diagnostic redevient 35 $. Le consentement initial signé reste conservé.
 
 ## Installer
 
-1. Extraire entièrement `Montek-OS-Web-v0.27.zip` dans un nouveau dossier.
+1. Extraire entièrement `Montek-OS-Web-v0.28.zip` dans un nouveau dossier.
 2. Installer Python 3.10 ou plus, puis ouvrir `montek-web`.
 3. Exécuter **installer.bat**, puis **lancer.bat**. Ce sont les deux seuls BAT livrés.
 4. Pour commencer sur le PC, choisir **2**, ouvrir `http://127.0.0.1:5000` et utiliser **admin / 3416**.

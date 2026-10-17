@@ -1,9 +1,9 @@
-MONTEK OS 0.27 — MISE À JOUR
+MONTEK OS 0.28 — MISE À JOUR
 
 1. Actualiser les paiements Square en cours jusqu’à connaître leur résultat.
 2. Arrêter l’ancien serveur avec Ctrl+C.
 3. Sauvegarder tout le dossier instance dans un emplacement privé.
-4. Extraire Montek-OS-Web-v0.27.zip dans un nouveau dossier.
+4. Extraire Montek-OS-Web-v0.28.zip dans un nouveau dossier.
 5. Copier l’ancien instance dans le nouveau montek-web.
 6. Exécuter installer.bat puis lancer.bat. Ne pas copier l’ancien .venv.
 7. Fermer l’ancien onglet Safari puis rouvrir Montek pour charger les nouveaux assets.
@@ -14,7 +14,16 @@ Conserver notamment square-settings.json, mail-settings.json et private_https.js
 La sauvegarde complète SQLite n’inclut pas ces fichiers privés.
 Ne jamais remplacer une base pendant que son serveur fonctionne.
 
-NOUVEAUTÉS 0.27
+NOUVEAUTÉ 0.28
+- Modifier une échéance déjà définie depuis l’en-tête du dossier : cliquer sur
+  la date ou Modifier, choisir une date puis Enregistrer. Disponible sur tous
+  les statuts pour l’accueil, les managers et les administrateurs.
+- L’historique conserve la modification ; le calendrier utilise la nouvelle date.
+  Si une autre page a déjà changé l’échéance, recharger avant de recommencer.
+- Les droits du technicien restent en consultation pour l’échéance.
+- Le schéma SQLite reste en version 27 ; aucune nouvelle migration n’est ajoutée.
+
+FONCTIONS DE LA VERSION 0.27
 - Liste Appareils mieux remplie avec textes agrandis, sans retirer d’informations.
 - Recherche simplifiée et bouton Filtres réunissant statut, priorité, équipier et tri, adaptés
   à la tablette. Urgente réunit aussi les retards actifs hors Prêt sans changer la priorité
@@ -61,7 +70,7 @@ FONCTIONS ÉGALEMENT INCLUSES
 
 Les fenêtres compatibles Safari, la recherche masquée au chargement, les commandes
 de fermeture accessibles et les formulaires des anciens navigateurs sont conservés.
-Le volet Tous les outils doit afficher v0.27. Le schéma SQLite passe en version 27.
+Le volet Tous les outils doit afficher v0.28. Le schéma SQLite reste en version 27.
 La migration conserve le diagnostic technique existant comme premier rapport,
 y compris les anciens rapports composés de plusieurs zones et leurs photos.
 Les diagnostics ajoutés ensuite restent distincts. Les sauvegardes JSON et SQLite

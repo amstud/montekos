@@ -76,7 +76,7 @@ class NavigationV013Tests(unittest.TestCase):
         self.assertEqual(bottom, ['/', '/repairs', '/prices/scan', '/tasks'])
         drawer = next(dialog for dialog in nav.dialogs if dialog['id'] == 'tools-drawer')
         self.assertEqual(drawer['aria-labelledby'], 'tools-drawer-title')
-        self.assertIn('/static/js/navigation.js?v=0.27', html)
+        self.assertIn('/static/js/navigation.js?v=0.28', html)
 
     def test_technician_has_workshop_tools_but_no_prices_or_administration(self):
         client = self.login('technician')

@@ -1,4 +1,48 @@
-# Validation de Montek OS 0.27
+# Validation de Montek OS 0.28
+
+## Vérification du dépôt GitHub avec la facturation de l’éditeur
+
+Le 17 octobre 2026, après intégration de la v0.28 et conservation des ajouts du
+dépôt, **686 tests Python** passent : les 648 tests de la version et les 38 tests
+de facturation de l’éditeur. Les **16 fichiers de tests JavaScript** passent avec
+`node --test tests/test_*.js`. Les dépendances sont inchangées.
+
+Sur une base temporaire, Chromium confirme la connexion administrateur,
+l’enregistrement d’une échéance, le refus d’un ancien onglet avec une réponse
+409 et la conservation de sa saisie, ainsi que l’accès à la facturation de
+l’éditeur. L’accueil, le dossier avec son éditeur de date ouvert, les réglages et
+la facturation ne débordent pas à 390 pixels de large. Aucune erreur JavaScript
+n’a été observée. Les données de l’atelier n’ont pas servi à ces essais.
+
+Les sections suivantes conservent les résultats documentés dans l’archive
+fournie ; les autres mesures qui y figurent n’ont pas toutes été réexécutées
+pendant cette intégration.
+
+## Validation de la version 0.28
+
+Le 17 octobre 2026, **648 tests Python** passent, dont 13 nouveaux sur la date
+d’échéance. Les **28 suites JavaScript** et la structure de **391 pages HTML**
+passent également, avec quatre rôles et deux langues.
+Le schéma SQLite reste en version **27**.
+
+L’ajout concerne la modification d’échéance depuis l’en-tête d’un dossier après
+création : droits `repairs.edit` inchangés pour accueil, manager et administrateur,
+consultation pour technicien, tous statuts, historique et calendrier actualisés.
+Les contrôles portent aussi sur les dates invalides, les formulaires périmés et
+l’absence de modification des autres informations du dossier.
+
+Sur une base temporaire fictive, l’échéance d’un dossier a été déplacée du
+11 au 24 octobre : la liste l’affiche et le calendrier passe de 0 à 1 dossier
+sur le 24, et de 1 à 0 sur le 11. Le formulaire et Enregistrer ont été vérifiés
+dans Chromium à 1194 × 752, 834 × 1112 et 390 × 844. Le téléphone affiche le
+formulaire dans le flux de la page, sans débordement horizontal ni bouton masqué.
+Ces essais de formats ne constituent pas un test Safari sur iPad physique.
+Les données de l’atelier n’ont pas été utilisées.
+
+## Validation antérieure de la version 0.27
+
+Les résultats ci-dessous sont conservés comme historique de la v0.27 ; ils ne
+constituent pas les résultats de la v0.28.
 
 Le 15 octobre 2026, **635 tests Python**, **28 suites JavaScript** et la structure
 de **391 pages HTML** passent, avec les quatre rôles et les deux langues.

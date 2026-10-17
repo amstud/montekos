@@ -1,0 +1,12 @@
+{% set overdue=repair.due<today and repair.status not in ['Prêt','Remis','Annulé'] %}
+{% if can('repairs.edit') %}
+<details class="deadline-control" {{ 'open' if due_error|default('') else '' }}>
+<summary aria-label="{{ _('Modifier l’échéance') }}" class="{{ 'danger-text' if overdue else '' }}">{{ icon('calendar') }}<time datetime="{{ repair.due }}">{{ repair.due }}</time><span>{{ _('Modifier') }}</span></summary>
+<form method="post" action="{{ url_for('repairs.change_due',repair_id=repair.id) }}">{{ csrf() }}
+<input type="hidden" name="expected_due" value="{{ repair.due }}">
+<label for="repair-due-date">{{ _('Date promise') }}</label>
+<input id="repair-due-date" name="due" type="date" value="{{ due_input if due_input is defined else repair.due }}" required{% if due_error|default('') %} aria-invalid="true" aria-describedby="repair-due-error"{% endif %}>
+{% if due_error|default('') %}<p id="repair-due-error" class="deadline-error" role="alert">{{ _(due_error) }}</p>{% endif %}
+<button class="button primary small">{{ icon('check') }}{{ _('Enregistrer') }}</button>
+</form></details>
+{% else %}<strong class="{{ 'danger-text' if overdue else '' }}">{{ icon('calendar') }}<time datetime="{{ repair.due }}">{{ repair.due }}</time></strong>{% endif %}

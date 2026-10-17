@@ -54,7 +54,7 @@ class UICompatIntegrationTests(unittest.TestCase):
             self.assertEqual(len(matches),1,"Each shared compatibility initializer must load once")
             candidates+=matches
             self.assertIn("defer",assets.scripts[matches[0]])
-            self.assertIn("v=0.27",assets.scripts[matches[0]]["src"])
+            self.assertIn("v=0.28",assets.scripts[matches[0]]["src"])
         compat=max(candidates)
         consumers={"app.js","navigation.js","calendar.js","qr-selector.js","sales.js","photos.js","daily.js","tasks.js"}
         for index,name in enumerate(names):
